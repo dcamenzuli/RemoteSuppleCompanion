@@ -147,6 +147,14 @@ fn data_dir(app: tauri::AppHandle) -> Result<String, String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    #[allow(unused_mut)]
+    let mut context = tauri::generate_context!();
+    #[cfg(mobile)]
+    {
+        // Android has no writable folder next to the executable. Use the
+        // platform app data folder there instead of the portable override.
+        context.config_mut().app.app_directories_override = None;
+    }
     tauri::Builder::default()
         .manage(remote::RemoteState::default())
         .invoke_handler(tauri::generate_handler![
@@ -162,6 +170,6 @@ pub fn run() {
             fetch_warcraftforever,
             fetch_avatar_data_url
         ])
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("error while running the companion app");
 }

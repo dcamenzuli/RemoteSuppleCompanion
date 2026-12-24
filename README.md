@@ -6,7 +6,7 @@ The full app and host split works like this:
 
 - `SuppleCompanion` is the portable Windows app with a local `app-data/companion-data.json` file.
 - `HostSuppleCompanion` is the Windows host service and installer that stores one shared data file on a machine that is always on.
-- `RemoteSuppleCompanion` is this repo. Its Windows build works offline from a local cache and syncs with the host when it can reach it. The repo is also the base for the Android build.
+- `RemoteSuppleCompanion` is this repo. It builds for Windows and Android. Each build works offline from a local cache and syncs with the host when it can reach it.
 
 ## Differences from Supple Companion
 
@@ -49,11 +49,37 @@ To seed the host from an existing Supple Companion install, open the Host Connec
 
 The app sends the file to the host import endpoint, merges it with any data already on the host by timestamp, updates the local cache and shows the character count. If the host file is empty, the uploaded data becomes the host data. If the old install is older than `0.3.0`, open the updated Supple Companion from that folder once so the old browser storage is migrated to `companion-data.json` first.
 
+## Android
+
+The Android app uses the same Host Connection screen and shared data flow. The host URL needs the host's LAN address, for example `http://192.168.50.50:47832`. App data and the host token stay in the app's private storage.
+
+Android 17 and newer ask for nearby devices permission on first launch. This is the local network permission needed to reach the host. Allow it so sync can connect to the host on the local network.
+
+Install the APK from a release with the Android package name `gg.wowforever.companion.remote`. The release APK is signed with the local Android debug key so it can be sideloaded. Keep the debug keystore if you want future builds to update the installed app without uninstalling it first.
+
+To build the Android APK, install Android Studio, the Android SDK Platform 37, Build-Tools 36.0.0 and NDK 29.0.14206865, set `JAVA_HOME`, `ANDROID_HOME` and `NDK_HOME`, add the four Rust Android targets and install the Tauri 2 CLI. Then run:
+
+```powershell
+tauri android build --apk --ci --target aarch64 x86_64
+zipalign -f -p 4 src-tauri\gen\android\app\build\outputs\apk\universal\release\app-universal-release-unsigned.apk src-tauri\gen\android\app\build\outputs\apk\universal\release\app-universal-release-aligned.apk
+apksigner sign --ks "$env:USERPROFILE\.android\debug.keystore" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out "dist\Remote Supple Companion.apk" src-tauri\gen\android\app\build\outputs\apk\universal\release\app-universal-release-aligned.apk
+```
+
+`zipalign` and `apksigner` are in the Android SDK Build-Tools folder.
+
 ## Requirements
+
+Windows build:
 
 - Windows 10 or 11 with the WebView2 runtime
 - Rust with the MSVC toolchain from rustup
 - Visual Studio Build Tools with the Desktop development with C++ workload
+
+Android build:
+
+- Android Studio with SDK Platform 37, Build-Tools 36.0.0, NDK 29.0.14206865 and platform-tools
+- Rust Android targets `aarch64-linux-android`, `armv7-linux-androideabi`, `i686-linux-android` and `x86_64-linux-android`
+- Tauri 2 CLI
 
 Node is not needed for the Windows build.
 
@@ -77,7 +103,7 @@ The build writes `src-tauri/target/release/remote-supple-companion.exe`. Copy or
 
 ## Storage
 
-The local cache lives in `app-data/companion-data-cache.json` next to the executable. It holds the cached document, the last host revision, a pending flag and the last sync status. `app-data/remote-config.json` holds the host URL and token. Nothing is written to `%APPDATA%`.
+On Windows the local cache lives in `app-data/companion-data-cache.json` next to the executable. On Android it lives in the app's private data folder. It holds the cached document, the last host revision, a pending flag and the last sync status. The host URL and token are kept in `remote-config.json` in the same local folder. Nothing is written to `%APPDATA%` on Windows. The portable `app-data` override is turned off on Android because mobile apps have no writable folder next to the executable.
 
 On first run, existing `wowforever.characters.v1` localStorage data is moved into the local cache. The host keeps the authoritative copy in `companion-data.json`, using a wrapper with `revision`, `updatedAt` and `document`. The app reads and writes the host through these endpoints:
 
@@ -111,11 +137,12 @@ web/                     static UI, no build step
   character.html         per-character plan
   assets/store.js        shared cache, save queue and sync calls
   assets/                CSS, JavaScript, art, icons, fonts and game data
-src-tauri/               Tauri 2 desktop shell in Rust
+src-tauri/               Tauri 2 shell in Rust for Windows and Android
   src/lib.rs             commands and app setup
   src/remote.rs          host HTTP client, cache, merge rules and app-data upload
-  src/main.rs            desktop entry point
+  src/main.rs            entry point
   tauri.conf.json        window and portable storage settings
+  gen/android/           Android Studio project and manifest settings
   icons/                 app icons
 ```
 

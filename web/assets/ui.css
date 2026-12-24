@@ -60,6 +60,8 @@
 
   --nav-h:66px;
   --topnav-h:58px;
+  --safe-top:env(safe-area-inset-top, 0px);
+  --safe-bottom:env(safe-area-inset-bottom, 0px);
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -74,7 +76,8 @@ body{
   font:16px/1.62 var(--font-prose);
   -webkit-font-smoothing:antialiased;
   min-height:100vh;
-  padding-top:var(--topnav-h);
+  padding-top:calc(var(--topnav-h) + var(--safe-top));
+  padding-bottom:var(--safe-bottom);
 }
 body::after{
   content:"";
@@ -96,7 +99,8 @@ img{max-width:100%}
 .topnav{
   position:fixed;
   top:0;left:0;right:0;
-  height:var(--topnav-h);
+  height:calc(var(--topnav-h) + var(--safe-top));
+  padding-top:var(--safe-top);
   z-index:120;
   background:linear-gradient(180deg,#0b1016 0%,#06090d 100%);
   border-bottom:1px solid rgba(200,162,74,.42);
@@ -321,6 +325,16 @@ img{max-width:100%}
 
 @media (max-width:760px){
   :root{--nav-h:0px}
+  .topnav-inner{
+    padding:0 8px;
+    gap:2px;
+    overflow-x:auto;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  .topnav-inner::-webkit-scrollbar{display:none}
+  .topnav-brand{font-size:15px;padding-right:4px;flex:none}
+  .topnav-link{padding:0 6px;font-size:9px;letter-spacing:.08em;height:32px;flex:none}
   .wrap{padding:0 16px}
   .wc-keep{border-width:16px;border-image-slice:26 fill;border-image-width:16px}
   .wc-keep > .wc-plaque{top:-16px}

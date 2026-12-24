@@ -1,6 +1,6 @@
 # Rust build output
 src-tauri/target/
-src-tauri/gen/
+src-tauri/gen/schemas/
 
 # Portable app state (created next to the executable at runtime)
 app-data/
