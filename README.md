@@ -10,7 +10,7 @@ The full app and host split works like this:
 
 ## Differences from Supple Companion
 
-- The home page has a Host Connection section with Host URL, Token, Test Connection, Save and Sync and Sync Now controls.
+- The home page has a Host Connection section with Host URL, Token, Test Connection, Save and Sync, Sync Now and Upload App-Data controls.
 - Character writes go to a local cache first. Sync with the host runs on app start, after edits and from Sync Now.
 - The cache and host data use the same JSON document, with `updatedAt` stamps on changed characters and tombstones for deletes. Sync merges records by timestamp and retries on a revision conflict.
 - The build has its own product name, executable name and app identifier, `gg.wowforever.companion.remote`.
@@ -39,6 +39,15 @@ Open Remote Supple Companion and find the Host Connection section on the home pa
 4. Press Save and Sync.
 
 The app saves the URL and token locally and starts syncing. When both devices point at the same host, changes on one device reach the other after the next sync. When the host is unreachable, changes stay in the local cache and upload later. The host service only runs on the local network and the token is the only access check, so do not forward its port from the internet.
+
+## Upload existing app-data
+
+To seed the host from an existing Supple Companion install, open the Host Connection section and find **Set up the host from an existing app-data folder**.
+
+1. Press Choose companion-data.json and pick `app-data\companion-data.json` from the old install.
+2. Press Upload App-Data.
+
+The app sends the file to the host import endpoint, merges it with any data already on the host by timestamp, updates the local cache and shows the character count. If the host file is empty, the uploaded data becomes the host data. If the old install is older than `0.3.0`, open the updated Supple Companion from that folder once so the old browser storage is migrated to `companion-data.json` first.
 
 ## Requirements
 
@@ -75,6 +84,7 @@ On first run, existing `wowforever.characters.v1` localStorage data is moved int
 - `GET /api/v1/ping` checks the service and token.
 - `GET /api/v1/store` returns the host wrapper.
 - `PUT /api/v1/store` writes a document with `baseRevision` and returns HTTP 409 with the current wrapper when the revision does not match.
+- `POST /api/v1/import` accepts an existing `companion-data.json` file and imports its document with the same revision check.
 
 ## Pages
 
@@ -103,7 +113,7 @@ web/                     static UI, no build step
   assets/                CSS, JavaScript, art, icons, fonts and game data
 src-tauri/               Tauri 2 desktop shell in Rust
   src/lib.rs             commands and app setup
-  src/remote.rs          host HTTP client, cache and merge rules
+  src/remote.rs          host HTTP client, cache, merge rules and app-data upload
   src/main.rs            desktop entry point
   tauri.conf.json        window and portable storage settings
   icons/                 app icons

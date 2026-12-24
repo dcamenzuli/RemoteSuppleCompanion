@@ -343,6 +343,22 @@ section + section{margin-top:58px}
 .remote-token .imp-input{width:230px}
 .remote-note{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted)}
 .remote-note:empty{display:none}
+.remote-import{
+  display:grid;
+  gap:6px;
+  padding-top:6px;
+  border-top:1px solid rgba(200,162,74,.18);
+}
+.remote-import-label{
+  font-family:var(--font-label);
+  font-size:9px;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.remote-import-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.remote-file-name{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere;min-width:0}
+#remote-import-btn:disabled{opacity:.55;cursor:not-allowed}
 .tile-tp{
   font-family:var(--font-label);
   font-size:8px;
@@ -610,6 +626,15 @@ section + section{margin-top:58px}
             <button type="button" class="mini" id="remote-test">Test Connection</button>
             <button type="button" class="wc-button small" id="remote-save"><span>Save and Sync</span></button>
             <button type="button" class="mini" id="remote-sync">Sync Now</button>
+          </div>
+          <div class="remote-import">
+            <span class="remote-import-label">Set up the host from an existing app-data folder</span>
+            <div class="remote-import-row">
+              <input type="file" id="remote-import-file" accept=".json,application/json" hidden>
+              <button type="button" class="mini" id="remote-import-pick">Choose companion-data.json</button>
+              <button type="button" class="wc-button small" id="remote-import-btn" disabled><span>Upload App-Data</span></button>
+              <span class="remote-file-name" id="remote-import-name">No file chosen</span>
+            </div>
           </div>
           <p class="import-msg" id="remote-status" role="status" aria-live="polite"></p>
           <p class="remote-note" id="remote-state"></p>
@@ -942,6 +967,10 @@ function initRemote(){
   const testBtn = $("#remote-test");
   const saveBtn = $("#remote-save");
   const syncBtn = $("#remote-sync");
+  const importFile = $("#remote-import-file");
+  const importPick = $("#remote-import-pick");
+  const importBtn = $("#remote-import-btn");
+  const importName = $("#remote-import-name");
 
   const setMsg = (text, ok) => {
     msgEl.textContent = text || "";
@@ -1006,6 +1035,46 @@ function initRemote(){
       setMsg(res.ok ? (res.message || "Synced with host.") : (res.message || "Host unavailable. Changes stay in the local cache."), !!res.ok);
     } finally {
       syncBtn.disabled = false;
+    }
+  });
+
+  importPick.addEventListener("click", () => importFile.click());
+
+  importFile.addEventListener("change", () => {
+    const file = importFile.files && importFile.files[0];
+    importBtn.disabled = !file;
+    importName.textContent = file ? file.name : "No file chosen";
+    setMsg("", false);
+  });
+
+  importBtn.addEventListener("click", async () => {
+    const file = importFile.files && importFile.files[0];
+    if (!file){
+      setMsg("Choose companion-data.json from the app-data folder first.", false);
+      return;
+    }
+    importBtn.disabled = true;
+    importPick.disabled = true;
+    setMsg("Uploading app data to the host...", false);
+    try {
+      if (urlEl.value.trim() || tokenEl.value.trim()){
+        await AppStore.remote.saveConfig(urlEl.value, tokenEl.value);
+      }
+      const text = await file.text();
+      const res = await AppStore.remote.importAppData(text);
+      renderState();
+      renderTracked();
+      setMsg(res.ok ? (res.message || "Upload complete.") : (res.message || "Upload failed."), !!res.ok);
+      if (res.ok){
+        importFile.value = "";
+        importName.textContent = "No file chosen";
+        importBtn.disabled = true;
+      }
+    } catch (err){
+      setMsg(err?.message || String(err), false);
+    } finally {
+      importPick.disabled = false;
+      if (importFile.files && importFile.files[0]) importBtn.disabled = false;
     }
   });
 

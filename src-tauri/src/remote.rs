@@ -298,6 +298,57 @@ async fn put_remote(
     Ok(saved)
 }
 
+async fn import_remote(
+    client: &reqwest::Client,
+    cfg: &RemoteConfig,
+    base_revision: u64,
+    document: &Value,
+) -> Result<RemoteStore, PutFailure> {
+    let body = json!({
+        "baseRevision": base_revision,
+        "data": document
+    });
+    let resp = client
+        .post(format!("{}/api/v1/import", cfg.url))
+        .bearer_auth(&cfg.token)
+        .json(&body)
+        .send()
+        .await
+        .map_err(|e| PutFailure::Failed(network_error(e)))?;
+    let status = resp.status();
+    if status.as_u16() == 401 {
+        return Err(PutFailure::Failed("The host rejected the token.".to_string()));
+    }
+    if status.as_u16() == 409 {
+        let value: Value = resp
+            .json()
+            .await
+            .map_err(|e| PutFailure::Failed(format!("Host returned an invalid conflict response: {e}")))?;
+        let current: RemoteStore = serde_json::from_value(
+            value.get("current").cloned().unwrap_or(Value::Null),
+        )
+        .map_err(|e| PutFailure::Failed(format!("Host conflict data is invalid: {e}")))?;
+        if let Some(doc) = current.document.clone() {
+            normalize_document(Some(doc)).map_err(PutFailure::Failed)?;
+        }
+        return Err(PutFailure::Conflict(current));
+    }
+    if !status.is_success() {
+        let message = resp
+            .json::<Value>()
+            .await
+            .ok()
+            .and_then(|value| value.get("message").and_then(Value::as_str).map(str::to_string))
+            .unwrap_or_else(|| format!("Host returned HTTP {}.", status.as_u16()));
+        return Err(PutFailure::Failed(message));
+    }
+    let saved: RemoteStore = resp
+        .json()
+        .await
+        .map_err(|e| PutFailure::Failed(format!("Host returned invalid data: {e}")))?;
+    Ok(saved)
+}
+
 fn item_timestamp(value: &Value) -> String {
     value
         .get("updatedAt")
@@ -556,6 +607,70 @@ pub async fn sync_store(
     cache.last_sync_error = Some(message.to_string());
     let _ = write_cache_atomic(&path, &cache);
     Ok(response_payload(cache, true, false, message))
+}
+
+#[tauri::command]
+pub async fn remote_import_app_data(
+    app: tauri::AppHandle,
+    data: String,
+    state: State<'_, RemoteState>,
+) -> Result<String, String> {
+    let raw: Value = serde_json::from_str(strip_bom(&data)).map_err(|_| {
+        "That file is not valid JSON. Choose companion-data.json from the app-data folder.".to_string()
+    })?;
+    let document_value = raw.get("document").cloned().unwrap_or(raw);
+    let imported = normalize_document(Some(document_value)).map_err(|_| {
+        "That file does not contain Supple Companion app data. Choose companion-data.json from the app-data folder.".to_string()
+    })?;
+
+    let _guard = state.lock.lock().await;
+    let cfg = load_remote_config(&app)?
+        .ok_or_else(|| "Set the host URL and token first.".to_string())?;
+    let client = build_client(2000, 20)?;
+    let mut remote = fetch_remote(&client, &cfg).await?;
+
+    for _ in 0..4 {
+        let merged = match remote.document.clone() {
+            Some(remote_doc) => {
+                merge_documents(&imported, &normalize_document(Some(remote_doc))?)
+            }
+            None => imported.clone(),
+        };
+        match import_remote(&client, &cfg, remote.revision, &merged).await {
+            Ok(saved) => {
+                let count = saved
+                    .document
+                    .as_ref()
+                    .and_then(|doc| doc.get("characters"))
+                    .and_then(Value::as_array)
+                    .map(|items| items.len())
+                    .unwrap_or(0);
+                let path = cache_path(&app)?;
+                let mut cache = read_cache(&path)?;
+                cache.revision = saved.revision;
+                cache.updated_at = saved.updated_at;
+                cache.document = saved.document;
+                cache.pending = false;
+                cache.last_synced_at = Some(now_iso());
+                cache.last_sync_error = None;
+                write_cache_atomic(&path, &cache)?;
+                let message = format!(
+                    "Uploaded app data to host. {} character{} synced.",
+                    count,
+                    if count == 1 { "" } else { "s" }
+                );
+                return Ok(response_payload(cache, true, true, &message));
+            }
+            Err(PutFailure::Conflict(current)) => {
+                remote = current;
+                continue;
+            }
+            Err(PutFailure::Failed(err)) => {
+                return Err(err);
+            }
+        }
+    }
+    Err("The host data changed during upload. Try again.".to_string())
 }
 
 #[tauri::command]

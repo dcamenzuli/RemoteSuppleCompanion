@@ -346,6 +346,29 @@
     }
   }
 
+  async function remoteImportAppData(text){
+    if (!inTauri) throw new Error("Uploading app data needs the desktop app.");
+    await saveQueue.catch(() => {});
+    const generation = localGeneration;
+    const res = parsePayload(await invoke("remote_import_app_data", { data: text }));
+    applyMeta(res);
+    if (localGeneration === generation && res.document !== undefined){
+      doc = normalizeDoc(res.document);
+    }
+    if (res.sync && res.sync.ok){
+      saveError = "";
+      pending = false;
+      removeLegacy();
+    }
+    emit("store-sync", { sync: syncInfo, changed: true });
+    if (res.document !== undefined) emit("store-updated", { detail: { changed: true } });
+    return {
+      ok: !!(res.sync && res.sync.ok),
+      message: res.sync?.message || "",
+      meta: getMeta()
+    };
+  }
+
   const AppStore = {
     init,
     characters,
@@ -356,7 +379,8 @@
     remote: {
       getConfig: remoteGetConfig,
       saveConfig: remoteSaveConfig,
-      test: remoteTest
+      test: remoteTest,
+      importAppData: remoteImportAppData
     }
   };
 
