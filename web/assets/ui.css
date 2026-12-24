@@ -1,0 +1,335 @@
+/* ============================================================
+   warcraftcn-style UI kit. 9-slice art from warcraftcn/ui (MIT)
+   Shared by index.html, races.html and planner.html
+   ============================================================ */
+
+/* Wordmark face (regular weight) used for all headings/subheadings */
+@font-face{
+  font-family:"LifeCraft";
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+  src:url("brand/fonts/LifeCraft.ttf") format("truetype");
+}
+
+:root{
+  /* surfaces */
+  --void:#05070a;
+  --obsidian:#11161c;
+  --slate:#1d232b;
+  --iron:#2e3136;
+
+  /* gold trim */
+  --gold-hi:#f4cf1f;
+  --gold:#c8a24a;
+  --gold-dark:#5c3b0e;
+
+  /* type */
+  --body:#e9e9e6;
+  --muted:#9aa1ad;
+  --active:#fff;
+
+  /* state */
+  --focus:#87deff;
+  --danger:#ef4444;
+  --ok:#57c07a;
+
+  /* faction accents */
+  --alliance:#4a86e8;
+  --horde:#e0663a;
+  --skyborne:#5eead4;
+
+  /* class colours */
+  --w-warrior:#c79c6e;
+  --w-paladin:#f58cba;
+  --w-hunter:#abd473;
+  --w-rogue:#fff569;
+  --w-priest:#ffffff;
+  --w-shaman:#4a9eea;
+  --w-mage:#69ccf0;
+  --w-warlock:#a48fd6;
+  --w-druid:#ff8a3d;
+
+  /* Fonts. Marcellus is the only family; the small-caps labels keep
+     wide tracking so they still read as labels, not body copy */
+  --font-display:"Marcellus",Georgia,serif;
+  --font-heading:"LifeCraft","Marcellus",Georgia,serif;
+  --font-command:"Marcellus",Georgia,serif;
+  --font-prose:"Marcellus",Georgia,serif;
+  --font-label:"Marcellus",Georgia,serif;
+
+  --nav-h:66px;
+  --topnav-h:58px;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+html{scroll-behavior:smooth}
+
+body{
+  background:
+    radial-gradient(1200px 620px at 50% -180px, #10161f 0%, transparent 70%),
+    var(--void);
+  color:var(--body);
+  font:16px/1.62 var(--font-prose);
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+  padding-top:var(--topnav-h);
+}
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 35%, transparent 58%, rgba(0,0,0,.6) 100%);
+}
+
+h1,h2,h3,h4{margin:0;font-weight:400;font-family:var(--font-heading)}
+a{color:var(--gold-hi);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+img{max-width:100%}
+
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* fixed primary navigation */
+.topnav{
+  position:fixed;
+  top:0;left:0;right:0;
+  height:var(--topnav-h);
+  z-index:120;
+  background:linear-gradient(180deg,#0b1016 0%,#06090d 100%);
+  border-bottom:1px solid rgba(200,162,74,.42);
+  box-shadow:0 12px 26px -20px #000;
+}
+.topnav-inner{
+  max-width:1180px;
+  height:100%;
+  margin:0 auto;
+  padding:0 24px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.topnav-brand{
+  font-family:var(--font-heading);
+  font-weight:400;
+  font-size:20px;
+  letter-spacing:.03em;
+  color:var(--gold-hi);
+  text-shadow:0 1px 2px #000;
+  text-decoration:none;
+  margin-right:auto;
+  padding-right:12px;
+  white-space:nowrap;
+}
+.topnav-brand:hover{color:#fff;text-decoration:none}
+.topnav-link{
+  display:inline-flex;
+  align-items:center;
+  height:36px;
+  padding:0 12px;
+  font-family:var(--font-label);
+  font-size:10px;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:#a9b1bd;
+  text-decoration:none;
+  border:1px solid transparent;
+  white-space:nowrap;
+  transition:color 120ms, border-color 120ms, background 120ms;
+}
+.topnav-link:hover{color:var(--gold-hi);text-decoration:none;border-color:rgba(200,162,74,.35)}
+.topnav-link[aria-current="page"]{color:var(--gold-hi);border-color:rgba(200,162,74,.45);background:rgba(244,207,31,.06)}
+.topnav-link:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+.visually-hidden{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;
+}
+
+/* ============================================================
+   FRAMES
+   ============================================================ */
+
+/* large window frame */
+.wc-keep{
+  position:relative;
+  border:26px solid transparent;
+  border-image:url("art/human-keep.webp") 26 fill / 26px stretch;
+  background:radial-gradient(140% 100% at 50% 0%, #1d2530 0%, #151c25 52%, #0f141a 100%);
+}
+
+/* gold-trimmed card frame */
+.wc-panel{
+  border:15px solid transparent;
+  border-image:url("art/human-panel.webp") 32 fill / 15px stretch;
+  background:linear-gradient(180deg,#171e27,#111820);
+}
+
+/* inset area */
+.wc-well{
+  border:12px solid transparent;
+  border-image:url("art/human-well.webp") 24 fill / 12px stretch;
+  background:#0b0f14;
+}
+
+/* stone command key */
+.wc-key{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  border:12px solid transparent;
+  border-image:url("art/human-key.webp") 24 fill / 12px stretch;
+  background:none;
+  min-height:46px;
+  padding:0 10px;
+  font-family:var(--font-command);
+  font-size:14.5px;
+  letter-spacing:.04em;
+  color:#dfe3e9;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:filter 120ms, color 120ms;
+}
+.wc-key:hover{color:#fff;filter:brightness(1.16)}
+.wc-key:active{filter:brightness(.9)}
+.wc-key:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wc-key[aria-pressed="true"]{color:var(--gold-hi)}
+.wc-key .ico{width:18px;height:20px;object-fit:contain;flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
+.wc-key .gem{
+  width:8px;height:8px;border-radius:50%;flex:none;
+  background:radial-gradient(circle at 35% 30%, #fff, currentColor 60%, #000 130%);
+  box-shadow:0 0 7px -1px currentColor;
+}
+.wc-key[data-faction="all"] .gem{color:var(--gold-hi)}
+.wc-key[data-faction="alliance"] .gem{color:var(--alliance)}
+.wc-key[data-faction="horde"] .gem{color:var(--horde)}
+.wc-key[data-faction="skyborne"] .gem{color:var(--skyborne)}
+
+/* blue enamel action button */
+.wc-button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  background:url("art/button-bg-with-frame.webp") center / 100% 100% no-repeat;
+  border:0;
+  min-height:56px;
+  padding:0 34px;
+  font-family:var(--font-command);
+  font-size:16px;
+  letter-spacing:.03em;
+  color:var(--gold-hi);
+  text-shadow:0 1px 2px #000;
+  cursor:pointer;
+  transition:filter 120ms;
+}
+.wc-button:hover{filter:brightness(1.2)}
+.wc-button:active{filter:brightness(.9)}
+.wc-button:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.wc-button.small{min-height:44px;padding:0 22px;font-size:14.5px}
+.wc-button .arrow{font-family:var(--font-label);font-size:13px;opacity:.9}
+
+/* hanging title banner */
+.wc-plaque{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  border:12px solid transparent;
+  border-image:url("art/plaque.webp") 20 90 fill / 12px 44px stretch;
+  padding:0 26px;
+  font-family:var(--font-heading);
+  font-weight:400;
+  font-size:19px;
+  line-height:1.1;
+  letter-spacing:.04em;
+  color:var(--gold-hi);
+  text-shadow:0 1px 2px #000;
+  white-space:nowrap;
+}
+.wc-plaque .crest{width:22px;height:26px;object-fit:contain;flex:none;filter:drop-shadow(0 1px 2px #000)}
+
+/* a plaque riding the top edge of a .wc-keep */
+.wc-keep > .wc-plaque{
+  position:absolute;
+  top:-26px;
+  left:50%;
+  translate:-50% -50%;
+  z-index:3;
+}
+.wc-keep > .wc-plaque.left{left:34px;translate:0 -50%}
+
+/* gold rule with spear ends */
+.wc-divider{height:22px;background:url("art/divider.webp") center / 100% 100% no-repeat}
+
+/* ============================================================
+   TYPE
+   ============================================================ */
+.h-gold{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-family:var(--font-heading);
+  font-weight:400;
+  font-size:30px;
+  line-height:1.2;
+  letter-spacing:.02em;
+  color:var(--gold-hi);
+  text-shadow:0 1px 3px rgba(0,0,0,.9);
+}
+.h-gold::before{
+  content:"";
+  width:21px;height:21px;
+  flex:none;
+  background:url("art/jewels.webp") 0 0 / 200% 200% no-repeat;
+}
+
+.eyebrow{
+  font-family:var(--font-label);
+  font-size:10px;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--gold);
+}
+
+.lede{color:#dfe2e8;margin:0}
+.section-note{color:var(--muted);font-size:13.5px;margin:0 0 16px}
+
+/* small diamond bullet in a class colour */
+.gem-dot{
+  width:10px;height:10px;
+  rotate:45deg;
+  background:linear-gradient(160deg,#fff 0%,var(--c) 40%,color-mix(in srgb,var(--c) 55%,#000) 100%);
+  box-shadow:0 0 9px -1px var(--c), inset 0 0 2px rgba(255,255,255,.8);
+  flex:none;
+}
+
+/* ============================================================
+   MISC
+   ============================================================ */
+.empty-state{
+  border:1px dashed rgba(200,162,74,.55);
+  padding:38px;
+  text-align:center;
+  color:var(--muted);
+  font-size:14px;
+  background:rgba(0,0,0,.3);
+}
+
+@media (max-width:760px){
+  :root{--nav-h:0px}
+  .wrap{padding:0 16px}
+  .wc-keep{border-width:16px;border-image-slice:26 fill;border-image-width:16px}
+  .wc-keep > .wc-plaque{top:-16px}
+  .wc-keep > .wc-plaque.left{left:18px}
+  .wc-plaque{font-size:15px;border-width:9px;border-image-width:9px 30px;padding:0 14px}
+  .h-gold{font-size:24px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none !important;animation:none !important}
+}

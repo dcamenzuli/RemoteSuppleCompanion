@@ -1,0 +1,2954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character Plan - Remote Supple Companion</title>
+<meta name="description" content="Plan a WoW Forever character: talents, professions, leveling checklist and notes.">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/ui.css">
+<style>
+/* ============================================================
+   HEADER
+   ============================================================ */
+.top{padding:22px 0 0}
+.top-frame{margin-top:34px}
+.top-body{padding:28px 34px 30px}
+
+.back{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  font-family:var(--font-label);
+  font-size:10.5px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--gold);
+  text-decoration:none;
+}
+.back:hover{color:var(--gold-hi);text-decoration:none}
+.back-row{display:flex;flex-wrap:wrap;gap:6px 20px;margin-bottom:20px}
+.top-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px 18px;
+  margin-bottom:20px;
+}
+.top-bar .back-row{margin-bottom:0}
+.top-actions{display:flex;flex-wrap:wrap;gap:8px}
+
+/* ---------- edit dialog ---------- */
+.edit-dialog{
+  width:min(92vw,640px);
+  max-width:640px;
+  margin:auto;
+  padding:0;
+  border-radius:0;
+  color:var(--body);
+  background:transparent;
+  overflow:visible;
+}
+.edit-dialog::backdrop{background:rgba(3,6,10,.76);backdrop-filter:blur(2px)}
+.edit-dialog .wc-plaque{
+  position:absolute;
+  top:0;
+  left:50%;
+  translate:-50% -50%;
+  z-index:3;
+}
+.edit-body{padding:38px 28px 24px}
+.edit-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px 16px;
+  margin-top:16px;
+}
+.edit-fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.edit-dialog .art-input{
+  min-height:46px;
+  border-width:12px;
+  border-image-width:12px;
+  font-size:14px;
+}
+.edit-dialog .lvl-wrap{display:flex;width:100%}
+.edit-dialog .lvl{width:100%;padding-right:28px}
+.edit-err{margin:14px 0 0;font-size:12.5px;line-height:1.45;color:#ffb3b3}
+.edit-err:empty{display:none}
+.edit-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}
+.edit-actions .wc-button{min-height:46px}
+@media (max-width:560px){
+  .edit-grid{grid-template-columns:1fr}
+}
+
+.plan-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:26px;
+  flex-wrap:wrap;
+}
+.plan-id{display:flex;align-items:center;gap:18px;min-width:0;flex:1 1 420px}
+.big-portrait{
+  width:78px;height:78px;
+  flex:none;
+  object-fit:cover;
+  border:1px solid #000;
+  box-shadow:0 0 0 1px rgba(200,162,74,.6), 0 8px 18px -10px #000;
+  background:#0b0f14;
+}
+.plan-who{min-width:0}
+.plan-who h1{
+  font-family:var(--font-heading);
+  font-weight:400;
+  font-size:clamp(28px,3.4vw,40px);
+  line-height:1.1;
+  letter-spacing:.02em;
+  color:var(--gold-hi);
+  text-shadow:0 2px 0 #2a1c05, 0 3px 14px rgba(0,0,0,.8);
+  overflow-wrap:anywhere;
+}
+.plan-meta{
+  margin-top:8px;
+  font-family:var(--font-label);
+  font-size:10px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.plan-profs{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px 16px;
+  margin-top:10px;
+  font-size:13px;
+  color:#c6ccd5;
+}
+.plan-profs .pi{display:inline-flex;align-items:center;gap:6px}
+.plan-profs img{
+  width:20px;height:20px;
+  object-fit:cover;
+  border:1px solid #000;
+  box-shadow:0 0 0 1px rgba(200,162,74,.4);
+}
+.plan-crest{width:44px;height:52px;flex:none;object-fit:contain;margin-left:auto;opacity:.95}
+
+.plan-status{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-end;
+  gap:14px 20px;
+  padding:16px 18px;
+  flex:none;
+}
+.pctl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.lbl{
+  font-family:var(--font-label);
+  font-size:9px;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.flags{display:flex;gap:6px}
+
+.mini{
+  cursor:pointer;
+  border:10px solid transparent;
+  border-image:url("assets/art/human-key.webp") 24 fill / 10px stretch;
+  background:none;
+  min-height:46px;
+  padding:0 12px;
+  font-family:var(--font-command);
+  font-size:13px;
+  letter-spacing:.03em;
+  color:#dfe3e9;
+  transition:filter 120ms, color 120ms;
+}
+.mini:hover:not(:disabled){filter:brightness(1.16);color:#fff}
+.mini:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.mini:disabled{opacity:.38;cursor:not-allowed;filter:none}
+.mini.planned[aria-pressed="true"]{
+  color:var(--gold-hi);
+  filter:brightness(1.2) sepia(.25);
+  box-shadow:0 0 18px -6px rgba(244,207,31,.6);
+}
+.mini.created[aria-pressed="true"]{
+  color:#b9edc8;
+  filter:brightness(1.15);
+  box-shadow:0 0 18px -6px rgba(87,192,122,.65);
+}
+
+.lvl-wrap{position:relative;display:inline-flex}
+.lvl{
+  appearance:none;
+  -webkit-appearance:none;
+  cursor:pointer;
+  border:10px solid transparent;
+  border-image:url("assets/art/human-key.webp") 24 fill / 10px stretch;
+  background:none;
+  min-height:46px;
+  padding:0 30px 0 12px;
+  font-family:var(--font-command);
+  font-size:14px;
+  letter-spacing:.03em;
+  color:var(--body);
+}
+.lvl:hover{filter:brightness(1.14)}
+.lvl:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.lvl option{background:#11161c;color:var(--body)}
+.lvl-wrap::after{
+  content:"▾";
+  position:absolute;
+  right:14px;
+  top:50%;
+  translate:0 -55%;
+  pointer-events:none;
+  font-size:11px;
+  color:var(--gold-hi);
+}
+.pctl-note{
+  display:inline-flex;
+  align-items:center;
+  min-height:46px;
+  font-size:13px;
+  color:var(--muted);
+}
+.tp-val{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:46px;
+  font-size:12.5px;
+  color:#a9b1bd;
+  white-space:nowrap;
+}
+.tp-val b{
+  font-family:var(--font-command);
+  font-size:22px;
+  font-weight:400;
+  line-height:1;
+  color:var(--gold-hi);
+  font-variant-numeric:tabular-nums;
+}
+.tp-val.zero b{color:#8a919c}
+
+/* ---------- armory sync + currency ---------- */
+.plan-currency{display:flex;align-items:center;gap:8px;margin-top:8px}
+.coins{
+  display:inline-flex;
+  flex-wrap:wrap;
+  gap:8px;
+  font-family:var(--font-command);
+  font-size:13px;
+  font-variant-numeric:tabular-nums;
+}
+.coins b{font-weight:400}
+.coin.gold{color:#f4cf1f}
+.coin.silver{color:#d7dde5}
+.coin.copper{color:#e28a53}
+.coins.none{color:var(--muted);font-size:11.5px}
+
+.armory-bar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px 16px;
+  margin-top:18px;
+  padding:12px 16px;
+  border-width:12px;
+  border-image-width:12px;
+}
+.armory-status{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;min-width:0;flex:1 1 320px}
+.armory-badge{
+  font-family:var(--font-label);
+  font-size:8.5px;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+  padding:2px 7px;
+  border:1px solid rgba(200,162,74,.5);
+  white-space:nowrap;
+}
+.armory-badge.imported{color:#9fe6f2;border-color:rgba(94,234,212,.5);background:rgba(94,234,212,.07)}
+.armory-badge.synced{color:#b9edc8;border-color:rgba(87,192,122,.55);background:rgba(87,192,122,.08)}
+.armory-badge.none{color:var(--muted)}
+.armory-text{font-size:12.5px;line-height:1.4;color:#b9c1cc}
+.armory-fields{display:flex;align-items:flex-end;gap:10px}
+.armory-bar .mini{flex:none}
+.armory-msg{flex-basis:100%;margin:0;font-size:12.5px;line-height:1.45;color:#ffb3b3}
+.armory-msg:empty{display:none}
+
+/* ============================================================
+   SHELL
+   ============================================================ */
+main.wrap{padding-top:48px;padding-bottom:84px}
+.plan-section{margin-top:58px}
+.plan-section:first-child{margin-top:44px}
+
+.frame-body{padding:28px 30px 28px}
+.section-note{color:var(--muted);font-size:13.5px;margin:0 0 18px}
+
+/* ============================================================
+   TALENT PLANNER
+   ============================================================ */
+.talent-body{padding:28px 30px 28px}
+.next-talent{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin:0 0 16px;
+  padding:10px 14px;
+  border-width:12px;
+  border-image-width:12px;
+  min-height:70px;
+}
+.next-talent[hidden]{display:none}
+.next-talent .nt-icon{
+  width:44px;height:44px;
+  flex:none;
+  object-fit:cover;
+  border:1px solid #000;
+  box-shadow:0 0 0 1px rgba(200,162,74,.55);
+}
+.next-talent .nt-body{
+  min-width:0;
+  flex:1 1 auto;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.next-talent .nt-label{
+  font-family:var(--font-label);
+  font-size:9px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.next-talent .nt-name{
+  font-family:var(--font-heading);
+  font-weight:400;
+  font-size:19px;
+  line-height:1.15;
+  color:var(--gold-hi);
+  text-shadow:0 1px 2px #000;
+  overflow-wrap:anywhere;
+}
+.next-talent .nt-meta{font-size:12.5px;color:#b9c1cc}
+.next-talent .nt-meta b{font-family:var(--font-command);font-weight:400;font-size:15px;color:#f0eee9}
+.next-talent .nt-empty{
+  font-family:var(--font-heading);
+  font-size:15px;
+  line-height:1.25;
+  color:var(--muted);
+}
+.next-talent.done .nt-name{color:var(--ok)}
+.talent-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px 18px;
+  margin-bottom:12px;
+}
+.talent-summary{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:6px 18px;
+  font-size:14px;
+  color:#c6ccd5;
+}
+.talent-summary b{
+  font-family:var(--font-command);
+  font-weight:400;
+  font-size:19px;
+  color:var(--gold-hi);
+  font-variant-numeric:tabular-nums;
+}
+.talent-summary .talent-msg{color:var(--muted);font-size:13px}
+.talent-summary .talent-over{color:#ffb3b3;font-size:13px}
+.talent-note{font-size:12.5px;color:var(--muted);margin:0 0 18px}
+
+.talent-trees{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+  align-items:start;
+}
+.tree{padding:16px 12px 14px}
+.tree-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:10px;
+  padding:0 4px 12px;
+  border-bottom:1px solid rgba(200,162,74,.3);
+  margin-bottom:8px;
+}
+.tree-name{
+  font-family:var(--font-heading);
+  font-weight:400;
+  font-size:21px;
+  line-height:1.15;
+  letter-spacing:.03em;
+  color:var(--gold-hi);
+  text-shadow:0 1px 2px #000;
+}
+.tree-count{
+  font-family:var(--font-label);
+  font-size:9px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+  white-space:nowrap;
+}
+.tree-count b{
+  font-family:var(--font-command);
+  font-weight:400;
+  font-size:15px;
+  color:#f0eee9;
+  font-variant-numeric:tabular-nums;
+}
+.tree-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-rows:repeat(7,58px);
+  align-items:center;
+  justify-items:center;
+  padding:4px 0;
+}
+
+.tal{
+  position:relative;
+  width:44px;height:44px;
+  padding:0;
+  cursor:pointer;
+  border:2px solid #000;
+  background:#0b0f14;
+  box-shadow:0 0 0 1px rgba(200,162,74,.35);
+  transition:filter 120ms, box-shadow 120ms;
+}
+.tal img{
+  display:block;
+  width:100%;height:100%;
+  object-fit:cover;
+  transition:filter 120ms, opacity 120ms;
+}
+.tal .rank{
+  position:absolute;
+  right:-5px;bottom:-6px;
+  min-width:23px;
+  padding:0 3px;
+  line-height:1.35;
+  font-family:var(--font-label);
+  font-size:9.5px;
+  letter-spacing:.02em;
+  color:#f2efe8;
+  background:#0b0f14;
+  border:1px solid rgba(200,162,74,.55);
+  text-align:center;
+  font-variant-numeric:tabular-nums;
+  pointer-events:none;
+}
+.tal:hover{filter:brightness(1.15)}
+.tal:focus-visible{outline:2px solid var(--focus);outline-offset:3px;z-index:2}
+.tal.locked img{filter:grayscale(1) brightness(.55);opacity:.62}
+.tal.open img{filter:brightness(.95) saturate(.9)}
+.tal.partial,.tal.maxed{
+  box-shadow:0 0 0 2px var(--gold-hi), 0 0 16px -4px rgba(244,207,31,.65);
+}
+.tal.partial .rank,.tal.maxed .rank{color:var(--gold-hi);border-color:var(--gold-hi)}
+.tal.maxed{box-shadow:0 0 0 2px var(--gold-hi), 0 0 22px -3px rgba(244,207,31,.8)}
+
+.talent-detail{
+  margin-top:18px;
+  padding:16px 18px;
+  min-height:108px;
+  border-width:12px;
+  border-image-width:12px;
+}
+.detail-hint{margin:0;color:var(--muted);font-size:13px;align-self:center}
+.detail-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.detail-icon{
+  width:42px;height:42px;
+  flex:none;
+  object-fit:cover;
+  border:1px solid #000;
+  box-shadow:0 0 0 1px rgba(200,162,74,.55);
+}
+.detail-title{min-width:0;flex:1 1 220px}
+.detail-title h3{
+  font-family:var(--font-heading);
+  font-weight:400;
+  font-size:19px;
+  line-height:1.2;
+  color:var(--gold-hi);
+  overflow-wrap:anywhere;
+}
+.detail-sub{
+  margin-top:4px;
+  font-family:var(--font-label);
+  font-size:9px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.detail-actions{display:flex;gap:8px;flex-wrap:wrap}
+.detail-desc{margin:12px 0 0;font-size:13.5px;line-height:1.55;color:#dfe2e8}
+.detail-next{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.detail-next b,.detail-desc b{font-family:var(--font-command);font-weight:400;color:var(--gold-hi)}
+.detail-req{margin:8px 0 0;font-size:12.5px;color:#ffb3b3}
+
+.talent-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.talent-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.talent-actions .mini[hidden]{display:none}
+
+.talent-plan{
+  margin-top:12px;
+  padding:14px 16px;
+  border-width:12px;
+  border-image-width:12px;
+}
+.talent-plan[hidden]{display:none}
+.tplan-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.tplan-title{
+  font-family:var(--font-heading);
+  font-weight:400;
+  font-size:18px;
+  line-height:1.2;
+  color:var(--gold-hi);
+  text-shadow:0 1px 2px #000;
+}
+.tplan-meta{font-size:12.5px;color:#b9c1cc}
+.tplan-meta b{font-family:var(--font-command);font-weight:400;font-size:16px;color:var(--gold-hi)}
+.tplan-next{margin:8px 0 0;font-size:13px;line-height:1.5;color:#dfe2e8}
+.tplan-next b{font-family:var(--font-command);font-weight:400;color:var(--gold-hi)}
+.tplan-next.done{color:var(--ok)}
+.tplan-next.done b{color:var(--ok)}
+.tplan-bar{
+  height:6px;
+  margin-top:10px;
+  border-radius:3px;
+  overflow:hidden;
+  background:#0b1016;
+  box-shadow:inset 0 0 0 1px rgba(200,162,74,.25);
+}
+.tplan-bar span{
+  display:block;
+  height:100%;
+  border-radius:3px;
+  background:linear-gradient(90deg, rgba(244,207,31,.7), var(--gold-hi));
+}
+.tplan-empty{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.tplan-steps{
+  display:grid;
+  gap:4px;
+  max-height:280px;
+  margin-top:12px;
+  padding-right:4px;
+  overflow:auto;
+}
+.tplan-step{
+  display:grid;
+  grid-template-columns:56px minmax(0,1fr) 124px 46px 20px;
+  gap:8px;
+  align-items:center;
+  width:100%;
+  padding:5px 8px;
+  text-align:left;
+  cursor:pointer;
+  border:1px solid rgba(200,162,74,.14);
+  background:rgba(0,0,0,.18);
+  font:inherit;
+  color:#b9c1cc;
+}
+.tplan-step:hover{filter:brightness(1.18)}
+.tplan-step:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tplan-step .ps-lv{
+  font-family:var(--font-label);
+  font-size:9px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--muted);
+  white-space:nowrap;
+}
+.tplan-step .ps-name{
+  font-family:var(--font-command);
+  font-size:12.5px;
+  line-height:1.3;
+  color:#dfe2e8;
+  overflow-wrap:anywhere;
+}
+.tplan-step .ps-tree{
+  font-family:var(--font-label);
+  font-size:8.5px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--muted);
+  overflow-wrap:anywhere;
+}
+.tplan-step .ps-rank{
+  font-family:var(--font-label);
+  font-size:10px;
+  text-align:right;
+  color:var(--muted);
+  font-variant-numeric:tabular-nums;
+}
+.tplan-step .ps-mark{
+  font-family:var(--font-label);
+  font-size:11px;
+  text-align:center;
+  color:var(--muted);
+}
+.tplan-step.done{
+  border-color:rgba(87,192,122,.35);
+  background:rgba(87,192,122,.06);
+}
+.tplan-step.done .ps-name{color:#cfe8d6}
+.tplan-step.done .ps-mark{color:var(--ok)}
+.tplan-step.next{
+  border-color:rgba(244,207,31,.6);
+  background:rgba(244,207,31,.08);
+  box-shadow:0 0 16px -8px rgba(244,207,31,.6);
+}
+.tplan-step.next .ps-name,.tplan-step.next .ps-mark{color:var(--gold-hi)}
+
+.talent-source{margin:14px 0 0;font-size:11px;color:#6f7683}
+.talent-source a{color:var(--gold);text-decoration:none}
+.talent-source a:hover{color:var(--gold-hi);text-decoration:underline}
+
+/* ============================================================
+   PROFESSIONS
+   ============================================================ */
+.prof-body{padding:28px 30px 30px}
+.prof-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+  align-items:start;
+}
+.prof-grid > :last-child:nth-child(odd){grid-column:1/-1}
+.prof-card{padding:16px 18px 16px}
+.prof-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.prof-ico{
+  width:34px;height:34px;
+  flex:none;
+  object-fit:cover;
+  border:1px solid #000;
+  box-shadow:0 0 0 1px rgba(200,162,74,.5);
+  background:#0b0f14;
+}
+.prof-jewel{
+  width:34px;height:34px;
+  flex:none;
+  display:flex;align-items:center;justify-content:center;
+}
+.prof-jewel::before{
+  content:"";
+  width:22px;height:22px;
+  background:url("assets/art/jewels.webp") 0 0 / 200% 200% no-repeat;
+}
+.prof-name{min-width:0;flex:1 1 auto}
+.prof-name h3{
+  font-family:var(--font-heading);
+  font-weight:400;
+  font-size:18px;
+  line-height:1.15;
+  color:#f0eee9;
+}
+.prof-kind{
+  margin-top:4px;
+  font-family:var(--font-label);
+  font-size:8.5px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.prof-tier{
+  font-family:var(--font-label);
+  font-size:9px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--gold-hi);
+  white-space:nowrap;
+  align-self:flex-start;
+  padding-top:3px;
+}
+.prof-controls{display:flex;flex-direction:column;gap:10px}
+
+.skill-range{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  height:20px;
+  margin:0;
+  padding:0;
+  background:transparent;
+  cursor:pointer;
+}
+.skill-range::-webkit-slider-runnable-track{
+  height:8px;
+  border-radius:4px;
+  background:linear-gradient(90deg, rgba(244,207,31,.55) 0 var(--p,0%), #0b1016 var(--p,0%));
+  box-shadow:inset 0 0 0 1px rgba(200,162,74,.32), 0 1px 2px #000;
+}
+.skill-range::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  appearance:none;
+  width:16px;height:16px;
+  margin-top:-4px;
+  border-radius:50%;
+  border:1px solid #000;
+  background:radial-gradient(circle at 35% 30%, #fff8d0, var(--gold-hi) 45%, #8a5a15 100%);
+  box-shadow:0 0 10px -2px rgba(244,207,31,.8);
+}
+.skill-range::-moz-range-track{
+  height:8px;
+  border-radius:4px;
+  background:#0b1016;
+  box-shadow:inset 0 0 0 1px rgba(200,162,74,.32);
+}
+.skill-range::-moz-range-progress{
+  height:8px;
+  border-radius:4px;
+  background:rgba(244,207,31,.55);
+}
+.skill-range::-moz-range-thumb{
+  width:16px;height:16px;
+  border-radius:50%;
+  border:1px solid #000;
+  background:radial-gradient(circle at 35% 30%, #fff8d0, var(--gold-hi) 45%, #8a5a15 100%);
+  box-shadow:0 0 10px -2px rgba(244,207,31,.8);
+}
+.skill-range:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.skill-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.skill-num{
+  width:74px;
+  border:10px solid transparent;
+  border-image:url("assets/art/human-key.webp") 24 fill / 10px stretch;
+  background:none;
+  min-height:44px;
+  padding:0 6px;
+  font-family:var(--font-command);
+  font-size:14px;
+  text-align:center;
+  color:var(--body);
+  -moz-appearance:textfield;
+}
+.skill-num::-webkit-outer-spin-button,.skill-num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.skill-num:focus{outline:none;filter:brightness(1.18)}
+.skill-num:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.skill-of{font-family:var(--font-label);font-size:10px;letter-spacing:.1em;color:var(--muted)}
+.skill-next{margin-left:auto;font-size:11.5px;color:var(--muted);text-align:right}
+
+/* ============================================================
+   CHECKLIST + NOTES
+   ============================================================ */
+.bottom-grid{
+  display:grid;
+  grid-template-columns:1.06fr .94fr;
+  gap:26px;
+  align-items:start;
+  margin-top:58px;
+}
+.bottom-grid .wc-keep{margin-top:0}
+.check-body,.notes-body{padding:26px 26px 24px}
+
+.check-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.check-count{
+  font-family:var(--font-label);
+  font-size:10px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.check-add{display:flex;gap:10px;align-items:center;margin-bottom:16px}
+.art-input{
+  flex:1 1 auto;
+  min-width:0;
+  width:100%;
+  border:14px solid transparent;
+  border-image:url("assets/art/input-frame.webp") 78 fill / 14px stretch;
+  background:#0a0e13;
+  font:14px/1.2 var(--font-prose);
+  color:var(--body);
+  padding:0 8px;
+  min-height:50px;
+  transition:filter 120ms;
+}
+.art-input::placeholder{color:#68707d}
+.art-input:focus{outline:none;filter:brightness(1.2)}
+.art-input:focus-visible{box-shadow:0 0 0 2px rgba(135,222,255,.55)}
+.check-add .wc-key{flex:none;min-height:46px}
+
+.check-list{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:grid;
+  gap:8px;
+}
+.check-empty{
+  border:1px dashed rgba(200,162,74,.5);
+  padding:20px 16px;
+  text-align:center;
+  font-size:13px;
+  color:var(--muted);
+  background:rgba(0,0,0,.28);
+}
+.check-item{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:8px 10px;
+  border:1px solid rgba(200,162,74,.22);
+  background:rgba(0,0,0,.22);
+}
+.check-mark{
+  width:26px;height:26px;
+  flex:none;
+  cursor:pointer;
+  border:1px solid rgba(200,162,74,.55);
+  background:none;
+  color:var(--gold-hi);
+  font-family:var(--font-label);
+  font-size:12px;
+  line-height:1;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.check-mark:hover{border-color:var(--gold-hi);filter:brightness(1.15)}
+.check-mark:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.check-text{flex:1 1 auto;min-width:0;font-size:13.5px;line-height:1.45;color:#dfe2e8;overflow-wrap:anywhere}
+.check-item.done .check-text{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(200,162,74,.6)}
+.check-item.done .check-mark{color:var(--ok);border-color:rgba(87,192,122,.7)}
+.check-del{
+  flex:none;
+  cursor:pointer;
+  border:0;
+  background:none;
+  padding:2px 5px;
+  font-family:var(--font-label);
+  font-size:17px;
+  line-height:1;
+  color:#7f8794;
+}
+.check-del:hover{color:#ffb3b3}
+.check-del:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+.notes-area{
+  display:block;
+  width:100%;
+  min-height:236px;
+  resize:vertical;
+  border:12px solid transparent;
+  border-image:url("assets/art/human-well.webp") 24 fill / 12px stretch;
+  background:#0b0f14;
+  padding:13px 15px;
+  font:14px/1.6 var(--font-prose);
+  color:var(--body);
+}
+.notes-area::placeholder{color:#68707d}
+.notes-area:focus{outline:none;filter:brightness(1.12)}
+.notes-area:focus-visible{box-shadow:0 0 0 2px rgba(135,222,255,.55)}
+.notes-foot{min-height:18px;margin-top:6px;text-align:right}
+.notes-saved{
+  font-family:var(--font-label);
+  font-size:9px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--ok);
+}
+
+/* ============================================================
+   CRAFTING CALCULATOR
+   ============================================================ */
+.craft-body{padding:28px 30px 30px}
+.craft-top{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px 16px;
+  margin-bottom:12px;
+}
+.craft-sub{
+  font-family:var(--font-heading);
+  font-weight:400;
+  font-size:21px;
+  line-height:1.2;
+  letter-spacing:.03em;
+  color:var(--gold-hi);
+  text-shadow:0 1px 2px #000;
+}
+.craft-summary-note{margin:4px 0 10px}
+.craft-items{display:grid;gap:12px;margin-bottom:26px}
+.craft-items .empty-state{margin:0}
+.craft-item{padding:15px 16px 14px}
+.craft-item-head{
+  display:flex;
+  align-items:flex-end;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-bottom:10px;
+}
+.craft-fld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.craft-fld.grow{flex:1 1 220px}
+
+.craft-tick{
+  width:44px;height:44px;
+  flex:none;
+  cursor:pointer;
+  border:1px solid rgba(200,162,74,.55);
+  background:rgba(0,0,0,.25);
+  color:var(--gold-hi);
+  font-family:var(--font-label);
+  font-size:14px;
+  line-height:1;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.craft-tick:hover{border-color:var(--gold-hi);filter:brightness(1.15)}
+.craft-tick:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.craft-item.done .craft-tick{
+  color:var(--ok);
+  border-color:rgba(87,192,122,.7);
+  background:rgba(87,192,122,.08);
+}
+.craft-item.done .craft-fld .lbl{opacity:.5}
+.craft-item.done .mat-edit-list,
+.craft-item.done .craft-hint{opacity:.65}
+.mini.danger:hover:not(:disabled){color:#ffc9c9;filter:brightness(1.1) sepia(.4) hue-rotate(-30deg) saturate(2.2)}
+
+.craft-input{
+  flex:1 1 auto;
+  min-width:0;
+  width:100%;
+  border:12px solid transparent;
+  border-image:url("assets/art/input-frame.webp") 78 fill / 12px stretch;
+  background:#0a0e13;
+  font:13.5px/1.2 var(--font-prose);
+  color:var(--body);
+  padding:0 6px;
+  min-height:44px;
+  transition:filter 120ms;
+}
+.craft-input::placeholder{color:#68707d}
+.craft-input:focus{outline:none;filter:brightness(1.2)}
+.craft-input:focus-visible{box-shadow:0 0 0 2px rgba(135,222,255,.55)}
+.craft-input:disabled{opacity:.5;filter:none;cursor:not-allowed}
+
+.num-input{
+  width:76px;
+  border:10px solid transparent;
+  border-image:url("assets/art/human-key.webp") 24 fill / 10px stretch;
+  background:none;
+  min-height:44px;
+  padding:0 4px;
+  font-family:var(--font-command);
+  font-size:14px;
+  text-align:center;
+  color:var(--body);
+  -moz-appearance:textfield;
+}
+.num-input::-webkit-outer-spin-button,
+.num-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.num-input:focus{outline:none;filter:brightness(1.18)}
+.num-input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.num-input:disabled{opacity:.45;filter:none;cursor:not-allowed}
+
+.mat-edit-list{display:grid;gap:7px}
+.mat-edit-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 78px 36px;
+  gap:8px;
+  align-items:center;
+}
+.craft-hint{margin:0;font-size:12px;color:var(--muted)}
+.craft-actions{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin-top:10px;
+}
+.craft-pick{
+  margin-top:10px;
+  padding:10px 12px;
+  border:1px solid rgba(200,162,74,.3);
+  background:rgba(0,0,0,.22);
+}
+.craft-pick-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.craft-pick-msg{margin:0;font-size:12.5px;line-height:1.45;color:#ffb3b3}
+.craft-pick-msg.waiting{color:var(--muted)}
+.icon-btn{
+  width:36px;height:36px;
+  cursor:pointer;
+  border:1px solid rgba(200,162,74,.35);
+  background:none;
+  color:#a9b1bd;
+  font-family:var(--font-label);
+  font-size:16px;
+  line-height:1;
+}
+.icon-btn:hover:not(:disabled){color:#ffb3b3;border-color:rgba(239,68,68,.55)}
+.icon-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.icon-btn:disabled{opacity:.35;cursor:not-allowed}
+
+.craft-summary{padding:8px 16px 10px;border-width:12px;border-image-width:12px}
+.craft-empty-note{margin:0;padding:16px 4px;text-align:center;font-size:13px;color:var(--muted)}
+.mat-head,.mat-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 90px 128px 140px;
+  gap:10px;
+  align-items:center;
+}
+.mat-head{
+  padding:8px 0 9px;
+  border-bottom:1px solid rgba(200,162,74,.3);
+  font-family:var(--font-label);
+  font-size:8.5px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.mat-row{
+  padding:9px 0;
+  border-bottom:1px solid rgba(200,162,74,.14);
+  font-size:13.5px;
+}
+.mat-row:last-child{border-bottom:0}
+.mat-name{color:#f0eee9;overflow-wrap:anywhere}
+.mat-req b{
+  font-family:var(--font-command);
+  font-weight:400;
+  font-size:17px;
+  color:var(--gold-hi);
+  font-variant-numeric:tabular-nums;
+}
+.mat-owned .num-input{width:84px}
+.mat-need{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.need-val{
+  font-family:var(--font-command);
+  font-weight:400;
+  font-size:18px;
+  color:var(--gold-hi);
+  font-variant-numeric:tabular-nums;
+}
+.need-val.ok{color:var(--ok)}
+.mat-ready{
+  font-family:var(--font-label);
+  font-size:8px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--ok);
+}
+.mat-spare{
+  font-family:var(--font-label);
+  font-size:8px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+
+/* ============================================================
+   TOAST + MISSING STATE
+   ============================================================ */
+.status{
+  position:fixed;
+  left:50%;
+  bottom:26px;
+  translate:-50% 0;
+  z-index:60;
+  border:12px solid transparent;
+  border-image:url("assets/art/plaque.webp") 20 90 fill / 12px 44px stretch;
+  padding:0 24px;
+  font-family:var(--font-command);
+  font-size:15px;
+  color:var(--gold-hi);
+  text-shadow:0 1px 2px #000;
+  filter:drop-shadow(0 14px 26px rgba(0,0,0,.75));
+}
+.status[hidden]{display:none}
+
+.missing-keep{margin-top:58px}
+.missing-body{padding:34px 32px 32px}
+.missing-body p{margin:0 0 20px;color:#c6ccd5;font-size:15px}
+.missing-body .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width:1080px){
+  .talent-trees{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .talent-trees .tree:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media (max-width:980px){
+  .plan-head{align-items:flex-start}
+  .plan-status{width:100%}
+  .bottom-grid{grid-template-columns:1fr}
+  .talent-body,.prof-body{padding:24px 20px 24px}
+  .check-body,.notes-body{padding:24px 18px 22px}
+  .top-body{padding:24px 22px 24px}
+}
+@media (max-width:760px){
+  .talent-trees{grid-template-columns:1fr}
+  .prof-grid{grid-template-columns:1fr}
+  .prof-grid > :last-child:nth-child(odd){grid-column:auto}
+  .plan-id{flex-basis:100%}
+}
+</style>
+</head>
+<body>
+
+<nav class="topnav" aria-label="Primary">
+  <div class="topnav-inner">
+    <a class="topnav-brand" href="index.html">Supple Companion</a>
+    <a class="topnav-link" href="index.html">Home</a>
+    <a class="topnav-link" href="races.html">Races &amp; Factions</a>
+    <a class="topnav-link" href="planner.html">Character Planner</a>
+  </div>
+</nav>
+
+<header class="top" id="plan-top">
+  <div class="wrap">
+    <div class="wc-keep top-frame">
+      <span class="wc-plaque">Character Plan</span>
+      <div class="top-body">
+        <div class="top-bar">
+          <div class="back-row">
+            <a class="back" href="index.html"><span aria-hidden="true">←</span> Companion Home</a>
+            <a class="back" href="planner.html">Character Planner</a>
+          </div>
+          <div class="top-actions">
+            <button type="button" class="mini" id="edit-character">Edit Character</button>
+            <button type="button" class="mini danger" id="delete-character">Delete Character</button>
+          </div>
+        </div>
+        <div id="plan-head"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="plan-main">
+
+  <section id="talents-section" class="plan-section" aria-labelledby="talents-h">
+    <div class="wc-keep">
+      <h2 class="wc-plaque" id="talents-h">Talent Planner</h2>
+      <div class="talent-body">
+        <div class="next-talent wc-well" id="next-talent" aria-live="polite"></div>
+        <div class="talent-bar">
+          <div class="talent-tabs" role="tablist" aria-label="Talent view">
+            <button type="button" class="mini" data-talent-mode="current" aria-pressed="true">Current Build</button>
+            <button type="button" class="mini" data-talent-mode="plan" aria-pressed="false">Level 60 Planner</button>
+          </div>
+          <div class="talent-summary" id="talent-summary"></div>
+          <div class="talent-actions">
+            <button type="button" class="mini" id="talent-reset">Reset Build</button>
+            <button type="button" class="mini" id="talent-undo" hidden>Undo Last</button>
+            <button type="button" class="mini danger" id="talent-clear-plan" hidden>Clear Plan</button>
+          </div>
+        </div>
+        <p class="talent-note">
+          Rows unlock at 5 points per row spent in that tree, and a talent with a prerequisite needs it maxed first.
+          Left-click a talent to add a point, right-click to remove one. In Level 60 Planner every click records the next
+          press, assigned a level from 10 (first point) to 60 (51st point).
+        </p>
+        <div class="talent-trees" id="talent-trees"></div>
+        <div class="talent-detail wc-well" id="talent-detail" aria-live="polite"></div>
+        <div class="talent-plan wc-well" id="talent-plan" hidden></div>
+        <p class="talent-source">
+          Talent data from <a href="https://talentsforever.com" target="_blank" rel="noopener">talentsforever.com</a> (CC BY 4.0).
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="profs-section" class="plan-section" aria-labelledby="profs-h">
+    <div class="wc-keep">
+      <h2 class="wc-plaque" id="profs-h">Professions</h2>
+      <div class="prof-body">
+        <p class="section-note">
+          Track each skill from 0 to 300. Cooking, Fishing and First Aid are assumed on every character.
+        </p>
+        <div class="prof-grid" id="prof-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="craft-section" class="plan-section" aria-labelledby="craft-h">
+    <div class="wc-keep">
+      <h2 class="wc-plaque" id="craft-h">Crafting Calculator</h2>
+      <div class="craft-body">
+        <p class="section-note">
+          List the items you want to craft and what each one needs, or type an item name and press <b>Pull Materials</b> to
+          fill its recipe from the online database. Matching materials combine automatically; enter what you own to see
+          how many more you need.
+        </p>
+
+        <div class="craft-top">
+          <h3 class="craft-sub">Items to Craft</h3>
+          <button type="button" class="mini" id="craft-add-item">+ Add Item</button>
+        </div>
+        <div class="craft-items" id="craft-items"></div>
+
+        <h3 class="craft-sub">Combined Materials</h3>
+        <p class="section-note craft-summary-note">
+          Tick an item above once it is crafted. Its materials are subtracted from what you own, and the remaining needs update.
+        </p>
+        <div class="wc-well craft-summary" id="craft-summary"></div>
+        <p class="talent-source">
+          Recipes and reagent data from <a href="https://warcraftforever.com" target="_blank" rel="noopener">warcraftforever.com</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div class="bottom-grid">
+    <section aria-labelledby="check-h">
+      <div class="wc-keep">
+        <h2 class="wc-plaque" id="check-h">Leveling Checklist</h2>
+        <div class="check-body">
+          <div class="check-top">
+            <span class="check-count" id="check-count">0 of 0 complete</span>
+          </div>
+          <div class="check-add">
+            <input type="text" id="check-input" class="art-input" placeholder="Add a goal or milestone..." maxlength="120" aria-label="New checklist item">
+            <button type="button" class="wc-key" id="check-add-btn">Add</button>
+          </div>
+          <ul class="check-list" id="check-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="notes-h">
+      <div class="wc-keep">
+        <h2 class="wc-plaque" id="notes-h">Notes</h2>
+        <div class="notes-body">
+          <textarea id="notes" class="notes-area" placeholder="Build goals, gear to find, profession route, addons..." aria-label="Character notes"></textarea>
+          <div class="notes-foot"><span id="notes-saved" class="notes-saved" aria-live="polite"></span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+</main>
+
+<dialog class="edit-dialog wc-keep" id="edit-dialog" aria-labelledby="edit-title">
+  <span class="wc-plaque" id="edit-title">Edit Character</span>
+  <div class="edit-body">
+    <p class="section-note">
+      Update the character's name, gender and template choices. Changing the name of a linked character unlinks the
+      armory sync until you refresh again.
+    </p>
+    <div class="edit-grid">
+      <div class="edit-fld">
+        <label class="lbl" for="edit-first">First name</label>
+        <input type="text" class="art-input" id="edit-first" maxlength="20" autocomplete="off">
+      </div>
+      <div class="edit-fld">
+        <label class="lbl" for="edit-last">Last name</label>
+        <input type="text" class="art-input" id="edit-last" maxlength="20" autocomplete="off">
+      </div>
+      <div class="edit-fld">
+        <label class="lbl" for="edit-gender">Gender</label>
+        <span class="lvl-wrap"><select class="lvl" id="edit-gender"></select></span>
+      </div>
+      <div class="edit-fld">
+        <label class="lbl" for="edit-faction">Faction</label>
+        <span class="lvl-wrap"><select class="lvl" id="edit-faction"></select></span>
+      </div>
+      <div class="edit-fld">
+        <label class="lbl" for="edit-race">Race</label>
+        <span class="lvl-wrap"><select class="lvl" id="edit-race"></select></span>
+      </div>
+      <div class="edit-fld">
+        <label class="lbl" for="edit-class">Class</label>
+        <span class="lvl-wrap"><select class="lvl" id="edit-class"></select></span>
+      </div>
+      <div class="edit-fld">
+        <label class="lbl" for="edit-role">Role</label>
+        <span class="lvl-wrap"><select class="lvl" id="edit-role"></select></span>
+      </div>
+    </div>
+    <p class="edit-err" id="edit-err" role="alert"></p>
+    <div class="edit-actions">
+      <button type="button" class="wc-button small" id="edit-save"><span>Save Changes</span></button>
+      <button type="button" class="mini" id="edit-cancel">Cancel</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="status" id="status" role="status" aria-live="polite" hidden></div>
+
+<script src="assets/data.js"></script>
+<script src="assets/store.js"></script>
+<script src="assets/talents.js"></script>
+<script src="assets/armory.js"></script>
+<script src="assets/crafting.js"></script>
+<script>
+const $  = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+const factionById = id => FACTIONS.find(f => f.id === id);
+const raceById    = id => RACES.find(r => r.id === id);
+const classById   = id => CLASSES.find(c => c.id === id);
+const profById    = id => PROFESSIONS.find(p => p.id === id);
+const roleById    = id => ROLES.find(r => r.id === id);
+
+const SECONDARY_PROFS = [
+  { id: "cooking",  name: "Cooking",  kind: "Secondary" },
+  { id: "fishing",  name: "Fishing",  kind: "Secondary" },
+  { id: "first-aid",name: "First Aid",kind: "Secondary" }
+];
+
+function readCharacters(){
+  return AppStore.characters();
+}
+
+function writeCharacters(list){
+  return AppStore.writeCharacters(list);
+}
+
+const clampLevel = n => Math.min(60, Math.max(1, Math.floor(Number(n) || 1)));
+const clampSkill = n => Math.min(300, Math.max(0, Math.floor(Number(n) || 0)));
+
+function esc(value){
+  return String(value).replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[ch]));
+}
+
+/* ---------- toast ---------- */
+let toastTimer;
+function toast(message){
+  const el = $("#status");
+  el.textContent = message;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
+}
+
+/* ---------- character ---------- */
+const chrId = new URLSearchParams(location.search).get("id") || "";
+let chr = null;
+
+window.addEventListener("store-error", e => toast(e.detail));
+
+async function bootPlan(){
+  try { await AppStore.init(); } catch {}
+  chr = readCharacters().find(c => c.id === chrId) || null;
+  if (!chr){
+    $("#plan-top").hidden = true;
+    $("#plan-main").innerHTML = `
+      <div class="wc-keep missing-keep">
+        <h2 class="wc-plaque">Character Not Found</h2>
+        <div class="missing-body">
+          <p>This character could not be found. It may have been deleted or this link is out of date.</p>
+          <div class="actions">
+            <a class="wc-button" href="index.html"><span>Back to Companion Home</span></a>
+            <a class="wc-key" href="planner.html">Open the Character Planner</a>
+          </div>
+        </div>
+      </div>`;
+    return;
+  }
+  initPlan();
+}
+
+bootPlan();
+
+function initPlan(){
+  chr.professions = Array.isArray(chr.professions) ? chr.professions.filter(Boolean) : [];
+  chr.talents = (chr.talents && typeof chr.talents === "object" && !Array.isArray(chr.talents)) ? chr.talents : {};
+  chr.talentPlan = Array.isArray(chr.talentPlan)
+    ? chr.talentPlan
+        .filter(e => e && typeof e.tree === "string" && typeof e.name === "string")
+        .slice(0, 51)
+        .map(e => ({ tree: e.tree, name: e.name }))
+    : [];
+  chr.profSkill = (chr.profSkill && typeof chr.profSkill === "object" && !Array.isArray(chr.profSkill)) ? chr.profSkill : {};
+  chr.checklist = Array.isArray(chr.checklist) ? chr.checklist : [];
+  chr.notes = typeof chr.notes === "string" ? chr.notes : "";
+  chr.gender = chr.gender === "female" ? "female" : "male";
+  chr.armory = (chr.armory && typeof chr.armory === "object" && !Array.isArray(chr.armory)) ? { ...chr.armory } : {};
+  chr.currency = (chr.currency && typeof chr.currency === "object" && !Array.isArray(chr.currency)) ? {
+    gold: Math.max(0, Math.floor(Number(chr.currency.gold) || 0)),
+    silver: Math.max(0, Math.floor(Number(chr.currency.silver) || 0)),
+    copper: Math.max(0, Math.floor(Number(chr.currency.copper) || 0))
+  } : null;
+  const craftRaw = (chr.crafting && typeof chr.crafting === "object" && !Array.isArray(chr.crafting)) ? chr.crafting : {};
+  chr.crafting = {
+    items: Array.isArray(craftRaw.items) ? craftRaw.items.map(it => ({
+      id: String(it?.id || `cf_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`),
+      name: String(it?.name ?? ""),
+      qty: Math.min(9999, Math.max(1, Math.floor(Number(it?.qty) || 1))),
+      done: !!it?.done,
+      consumed: (it?.consumed && typeof it.consumed === "object") ? { ...it.consumed } : null,
+      materials: Array.isArray(it?.materials) ? it.materials.map(m => ({
+        name: String(m?.name ?? ""),
+        qty: Math.min(9999, Math.max(1, Math.floor(Number(m?.qty) || 1)))
+      })) : []
+    })) : [],
+    owned: (craftRaw.owned && typeof craftRaw.owned === "object" && !Array.isArray(craftRaw.owned)) ? { ...craftRaw.owned } : {}
+  };
+
+  function persist(patch){
+    Object.assign(chr, patch);
+    const list = readCharacters().map(c => c.id === chr.id ? { ...c, ...patch } : c);
+    writeCharacters(list);
+  }
+
+  const isCreated = () => chr.status === "created";
+  const currentLevel = () => clampLevel(chr.level);
+  const availablePoints = () => isCreated() ? talentPointsForLevel(currentLevel()) : 0;
+
+  /* ============================================================
+     HEADER
+     ============================================================ */
+  function fmtWhen(iso){
+    if (!iso) return "never";
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return "never";
+    return d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  }
+
+  function currencyHtml(){
+    const linked = !!(chr.armory && chr.armory.href);
+    const cur = chr.currency;
+    if (cur){
+      return `<div class="plan-currency">
+        <span class="lbl">Currency</span>
+        <span class="coins">
+          <span class="coin gold"><b>${cur.gold}</b>g</span>
+          <span class="coin silver"><b>${cur.silver}</b>s</span>
+          <span class="coin copper"><b>${cur.copper}</b>c</span>
+        </span>
+      </div>`;
+    }
+    return `<div class="plan-currency">
+      <span class="lbl">Currency</span>
+      <span class="coins none">${linked ? "Not available from armory" : "Not synced"}</span>
+    </div>`;
+  }
+
+  function armoryBarHtml(){
+    const linked = !!(chr.armory && chr.armory.href);
+    const origin = chr.armory?.origin || "sync";
+    if (linked){
+      const region = (chr.armory.region || "us").toUpperCase();
+      const realm = chr.armory.realm || "Normal";
+      return `
+        <div class="armory-bar wc-well">
+          <div class="armory-status">
+            <span class="armory-badge ${origin === "import" ? "imported" : "synced"}">${origin === "import" ? "Imported" : "Synced"}</span>
+            <span class="armory-text">WoW Forever Data · ${esc(realm)} · ${esc(region)} · last refreshed ${esc(fmtWhen(chr.armory.refreshedAt))}</span>
+          </div>
+          <button type="button" class="mini" id="armory-refresh">Refresh Character</button>
+          <p class="armory-msg" id="armory-msg" role="status" aria-live="polite"></p>
+        </div>`;
+    }
+
+    const region = chr.armory?.region || "us";
+    const realm = chr.armory?.realm || "Normal";
+    const regionOpts = ARMORY.REGIONS.map(r =>
+      `<option value="${esc(r.id)}"${r.id === region ? " selected" : ""}>${esc(r.name)}</option>`).join("");
+    const realmOpts = ARMORY.REALMS.map(r =>
+      `<option value="${esc(r)}"${r === realm ? " selected" : ""}>${esc(r)}</option>`).join("");
+
+    return `
+      <div class="armory-bar wc-well">
+        <div class="armory-status">
+          <span class="armory-badge none">Not linked</span>
+          <span class="armory-text">Refresh to pull level, professions, talents and more from WoW Forever Data.</span>
+        </div>
+        <div class="armory-fields">
+          <div class="pctl">
+            <label class="lbl" for="sync-region">Region</label>
+            <span class="lvl-wrap"><select class="lvl" id="sync-region">${regionOpts}</select></span>
+          </div>
+          <div class="pctl">
+            <label class="lbl" for="sync-realm">Server</label>
+            <span class="lvl-wrap"><select class="lvl" id="sync-realm">${realmOpts}</select></span>
+          </div>
+        </div>
+        <button type="button" class="mini" id="armory-refresh">Refresh Character</button>
+        <p class="armory-msg" id="armory-msg" role="status" aria-live="polite"></p>
+      </div>`;
+  }
+
+  async function refreshFromArmory(){
+    const btn = $("#armory-refresh");
+    const msg = $("#armory-msg");
+    const linked = !!(chr.armory && chr.armory.href);
+    const region = linked ? (chr.armory.region || "us") : ($("#sync-region")?.value || "us");
+    const realm = linked ? (chr.armory.realm || "Normal") : ($("#sync-realm")?.value || "Normal");
+
+    if (!linked){
+      persist({ armory: { ...(chr.armory || {}), region, realm, origin: chr.armory?.origin || "sync" } });
+    }
+
+    if (btn){
+      btn.disabled = true;
+      btn.textContent = "Refreshing...";
+    }
+    if (msg) msg.textContent = "";
+
+    try {
+      const res = await ARMORY.refreshCharacter(chr, { region, realm });
+      persist({ ...res.fields, armory: res.armory, updatedAt: new Date().toISOString() });
+      renderHeader();
+      renderTalents();
+      renderProfessions();
+      const warn = res.warnings && res.warnings.length ? ` ${res.warnings[0]}` : "";
+      toast(`${chr.name} refreshed. Level ${chr.level}.${warn}`);
+    } catch (err) {
+      if (btn){
+        btn.disabled = false;
+        btn.textContent = "Refresh Character";
+      }
+      const m = $("#armory-msg");
+      if (m) m.textContent = err.message || String(err);
+      toast(err.message || "Could not refresh character.");
+    }
+  }
+
+  function renderHeader(){
+    const fac = factionById(chr.faction);
+    const race = raceById(chr.race);
+    const cls = classById(chr.cls);
+    const role = roleById(chr.role);
+    const profs = chr.professions.map(profById).filter(Boolean);
+    const created = isCreated();
+    const tp = availablePoints();
+    const fallbackPortrait = race ? racePortrait(race.id, chr.gender) : "";
+    const headshot = characterHeadshot(chr) || fallbackPortrait;
+
+    const levelOptions = Array.from({ length: 60 }, (_, i) => i + 1).map(n =>
+      `<option value="${n}"${n === currentLevel() ? " selected" : ""}>${n}</option>`).join("");
+
+    $("#plan-head").innerHTML = `
+      <div class="plan-head">
+        <div class="plan-id">
+          ${headshot ? `<img class="big-portrait" src="${esc(headshot)}" data-fallback="${esc(fallbackPortrait)}" onerror="this.onerror=null;this.src=this.dataset.fallback" alt="">` : ""}
+          <div class="plan-who">
+            <h1>${esc(chr.name || "Unnamed")}</h1>
+            <div class="plan-meta">${esc(race?.name ?? "?")} ${esc(cls?.name ?? "?")} · ${esc(fac?.name ?? "?")} · ${esc(role?.name ?? "?")}</div>
+            <div class="plan-profs">${
+              profs.length
+                ? profs.map(p => `<span class="pi"><img src="${profIcon(p.id)}" alt="">${esc(p.name)}</span>`).join("")
+                : "<span>No professions</span>"
+            }</div>
+            ${currencyHtml()}
+          </div>
+          ${fac && factionIcon(fac.id) ? `<img class="plan-crest" src="${factionIcon(fac.id)}" alt="">` : ""}
+        </div>
+
+        <div class="plan-status wc-well">
+          <div class="pctl">
+            <span class="lbl">Status</span>
+            <div class="flags" role="group" aria-label="Character status">
+              <button type="button" class="mini planned" data-set-status="planned" aria-pressed="${!created}">Planned</button>
+              <button type="button" class="mini created" data-set-status="created" aria-pressed="${created}">Created</button>
+            </div>
+          </div>
+          ${created ? `
+          <div class="pctl">
+            <label class="lbl" for="plan-level">Level</label>
+            <span class="lvl-wrap">
+              <select class="lvl" id="plan-level" aria-label="Character level">${levelOptions}</select>
+            </span>
+          </div>
+          <div class="pctl">
+            <span class="lbl">Talent points</span>
+            <span class="tp-val${tp === 0 ? " zero" : ""}"><b>${tp}</b><span>available</span></span>
+          </div>` : `
+          <div class="pctl">
+            <span class="lbl">Level</span>
+            <span class="pctl-note">Not created yet</span>
+          </div>
+          <div class="pctl">
+            <span class="lbl">Talent points</span>
+            <span class="tp-val zero"><b>-</b><span>not created</span></span>
+          </div>`}
+        </div>
+      </div>
+      ${armoryBarHtml()}`;
+
+    $$("#plan-head [data-set-status]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const next = btn.dataset.setStatus;
+        if ((next === "created") === created) return;
+        persist(next === "created"
+          ? { status: "created", level: clampLevel(chr.level || 1) }
+          : { status: "planned", level: null });
+        renderHeader();
+        renderTalents();
+      });
+    });
+
+    const lvl = $("#plan-level");
+    if (lvl){
+      lvl.addEventListener("change", e => {
+        persist({ level: clampLevel(e.target.value) });
+        renderHeader();
+        renderTalents();
+      });
+    }
+
+    const regionSel = $("#sync-region");
+    const realmSel = $("#sync-realm");
+    if (regionSel && realmSel){
+      [regionSel, realmSel].forEach(sel => sel.addEventListener("change", () => {
+        persist({ armory: { ...(chr.armory || {}), region: regionSel.value, realm: realmSel.value, origin: chr.armory?.origin || "sync" } });
+      }));
+    }
+
+    const refreshBtn = $("#armory-refresh");
+    if (refreshBtn) refreshBtn.addEventListener("click", refreshFromArmory);
+  }
+
+  /* ============================================================
+     TALENT PLANNER
+     ============================================================ */
+  let selectedTalent = null; // { tree, name }
+  let previewTalent = null;  // hover / focus preview
+  let talentMode = "current"; // "current" | "plan"
+
+  const classTalents = () => TALENT_DATA.classes[chr.cls] || null;
+  const alloc = () => chr.talents || {};
+  const getRank = (treeName, talName) => {
+    const r = Number(alloc()[treeName]?.[talName] || 0);
+    return Number.isFinite(r) ? Math.max(0, r) : 0;
+  };
+
+  function treeSpent(treeName){
+    const cd = classTalents();
+    const tree = cd?.trees.find(t => t.name === treeName);
+    if (!tree) return 0;
+    return tree.talents.reduce((sum, t) => sum + getRank(treeName, t.name), 0);
+  }
+
+  function totalSpent(){
+    const cd = classTalents();
+    if (!cd) return 0;
+    return cd.trees.reduce((sum, tree) => sum + treeSpent(tree.name), 0);
+  }
+
+  function setRank(treeName, talName, rank){
+    const next = { ...alloc() };
+    const treeAlloc = { ...(next[treeName] || {}) };
+    if (rank > 0) treeAlloc[talName] = rank;
+    else delete treeAlloc[talName];
+    if (Object.keys(treeAlloc).length) next[treeName] = treeAlloc;
+    else delete next[treeName];
+    persist({ talents: next });
+  }
+
+  function canAdd(tree, tal){
+    const rank = getRank(tree.name, tal.name);
+    if (!isCreated()) return { ok: false, reason: "Mark this character as Created to spend talent points." };
+    if (rank >= tal.max) return { ok: false, reason: "This talent is already at maximum rank." };
+    if (totalSpent() >= availablePoints()){
+      return { ok: false, reason: availablePoints() === 0
+        ? "No talent points available yet. Your first point arrives at level 10."
+        : "No talent points left. Level up for another point." };
+    }
+    const need = (tal.row - 1) * 5;
+    const spentHere = treeSpent(tree.name);
+    if (spentHere < need){
+      return { ok: false, reason: `Requires ${need} points spent in ${tree.name} (currently ${spentHere}).` };
+    }
+    if (tal.req){
+      const pre = tree.talents.find(t => t.name === tal.req);
+      const preRank = pre ? getRank(tree.name, pre.name) : 0;
+      if (!pre || preRank < pre.max){
+        return { ok: false, reason: `Requires ${tal.req} at maximum rank (${preRank}/${pre?.max ?? "?"}).` };
+      }
+    }
+    return { ok: true, reason: "" };
+  }
+
+  function removalReason(treeName, talName){
+    const cd = classTalents();
+    const tree = cd?.trees.find(t => t.name === treeName);
+    const tal = tree?.talents.find(t => t.name === talName);
+    if (!tree || !tal) return "Talent not found.";
+    const rank = getRank(treeName, talName);
+    if (rank <= 0) return "No points invested in this talent.";
+    const simRank = name => name === talName ? rank - 1 : getRank(treeName, name);
+    const newSpent = treeSpent(treeName) - 1;
+    for (const t of tree.talents){
+      const r = simRank(t.name);
+      if (r <= 0) continue;
+      const need = (t.row - 1) * 5;
+      if (newSpent < need){
+        return `Cannot remove: ${t.name} needs ${need} points in ${treeName} to stay unlocked.`;
+      }
+      if (t.req){
+        const pre = tree.talents.find(x => x.name === t.req);
+        if (pre && simRank(pre.name) < pre.max){
+          return `Cannot remove: ${t.name} requires ${pre.name} at maximum rank.`;
+        }
+      }
+    }
+    return "";
+  }
+
+  function addPoint(treeName, talName){
+    const cd = classTalents();
+    const tree = cd?.trees.find(t => t.name === treeName);
+    const tal = tree?.talents.find(t => t.name === talName);
+    if (!tree || !tal) return;
+    const chk = canAdd(tree, tal);
+    if (!chk.ok){ toast(chk.reason); return; }
+    setRank(treeName, talName, getRank(treeName, talName) + 1);
+  }
+
+  function removePoint(treeName, talName){
+    const reason = removalReason(treeName, talName);
+    if (reason){ toast(reason); return; }
+    setRank(treeName, talName, getRank(treeName, talName) - 1);
+  }
+
+  /* ---------- level 60 talent plan (ordered picks, 1 press = 1 level) ---------- */
+
+  const planEntries = () => chr.talentPlan || [];
+  const planRank = (treeName, talName) =>
+    planEntries().reduce((n, e) => n + ((e.tree === treeName && e.name === talName) ? 1 : 0), 0);
+
+  function planTreeSpent(treeName){
+    return planEntries().reduce((n, e) => n + (e.tree === treeName ? 1 : 0), 0);
+  }
+
+  function canPlanAdd(tree, tal){
+    const rank = planRank(tree.name, tal.name);
+    if (rank >= tal.max) return { ok: false, reason: "This talent is already at maximum rank in the plan." };
+    if (planEntries().length >= 51) return { ok: false, reason: "The level 60 plan already has all 51 points." };
+    const need = (tal.row - 1) * 5;
+    const spentHere = planTreeSpent(tree.name);
+    if (spentHere < need){
+      return { ok: false, reason: `The plan needs ${need} points spent in ${tree.name} first (planned ${spentHere}).` };
+    }
+    if (tal.req){
+      const pre = tree.talents.find(t => t.name === tal.req);
+      const preRank = pre ? planRank(tree.name, pre.name) : 0;
+      if (!pre || preRank < pre.max){
+        return { ok: false, reason: `The plan requires ${tal.req} at maximum rank first (${preRank}/${pre?.max ?? "?"}).` };
+      }
+    }
+    return { ok: true, reason: "" };
+  }
+
+  function planValid(plan){
+    const cd = classTalents();
+    if (!cd) return false;
+    const ranks = new Map();
+    const treeCounts = new Map();
+    for (const entry of plan){
+      const tree = cd.trees.find(t => t.name === entry.tree);
+      const tal = tree?.talents.find(t => t.name === entry.name);
+      if (!tree || !tal) return false;
+      const key = `${entry.tree}\u0000${entry.name}`;
+      const rank = ranks.get(key) || 0;
+      if (rank >= tal.max) return false;
+      if ((treeCounts.get(entry.tree) || 0) < (tal.row - 1) * 5) return false;
+      if (tal.req){
+        const pre = tree.talents.find(t => t.name === tal.req);
+        if (!pre || (ranks.get(`${entry.tree}\u0000${pre.name}`) || 0) < pre.max) return false;
+      }
+      ranks.set(key, rank + 1);
+      treeCounts.set(entry.tree, (treeCounts.get(entry.tree) || 0) + 1);
+    }
+    return true;
+  }
+
+  function planRemovalReason(treeName, talName){
+    const plan = planEntries();
+    let idx = -1;
+    for (let i = plan.length - 1; i >= 0; i--){
+      if (plan[i].tree === treeName && plan[i].name === talName){ idx = i; break; }
+    }
+    if (idx < 0) return "This talent isn't in the plan yet.";
+    const nextPlan = plan.slice(0, idx).concat(plan.slice(idx + 1));
+    if (!planValid(nextPlan)){
+      return "Can't remove that planned point. Later steps rely on it.";
+    }
+    return "";
+  }
+
+  function addPlanPoint(treeName, talName){
+    const cd = classTalents();
+    const tree = cd?.trees.find(t => t.name === treeName);
+    const tal = tree?.talents.find(t => t.name === talName);
+    if (!tree || !tal) return;
+    const chk = canPlanAdd(tree, tal);
+    if (!chk.ok){ toast(chk.reason); return; }
+    persist({ talentPlan: [...planEntries(), { tree: treeName, name: talName }] });
+  }
+
+  function undoPlanLast(){
+    const plan = planEntries();
+    if (!plan.length) return;
+    const last = plan[plan.length - 1];
+    persist({ talentPlan: plan.slice(0, -1) });
+    renderTalents();
+    toast(`Removed planned ${last.name} (level ${plan.length + 9}).`);
+  }
+
+  function removePlanTalent(treeName, talName){
+    const plan = planEntries();
+    let idx = -1;
+    for (let i = plan.length - 1; i >= 0; i--){
+      if (plan[i].tree === treeName && plan[i].name === talName){ idx = i; break; }
+    }
+    if (idx < 0) return;
+    const reason = planRemovalReason(treeName, talName);
+    if (reason){ toast(reason); return; }
+    const nextPlan = plan.slice(0, idx).concat(plan.slice(idx + 1));
+    persist({ talentPlan: nextPlan });
+    renderTalents();
+    toast(`Removed planned ${talName}; later steps moved up one level.`);
+  }
+
+  function planStats(){
+    const cd = classTalents();
+    const plan = planEntries();
+    const occ = new Map();
+    let learned = 0;
+    const steps = plan.map((entry, i) => {
+      const key = `${entry.tree}\u0000${entry.name}`;
+      const n = (occ.get(key) || 0) + 1;
+      occ.set(key, n);
+      const tree = cd?.trees.find(t => t.name === entry.tree);
+      const tal = tree?.talents.find(t => t.name === entry.name);
+      const done = getRank(entry.tree, entry.name) >= n;
+      if (done) learned++;
+      return {
+        index: i,
+        step: i + 1,
+        level: 10 + i,
+        tree: entry.tree,
+        name: entry.name,
+        occ: n,
+        max: tal?.max || 0,
+        done
+      };
+    });
+    const next = steps.find(s => !s.done) || null;
+    const actualSpent = totalSpent();
+    return {
+      steps,
+      learned,
+      planned: plan.length,
+      next,
+      actualSpent,
+      offPlan: Math.max(0, actualSpent - learned)
+    };
+  }
+
+  function talentState(tree, tal){
+    const isPlan = talentMode === "plan";
+    const rank = isPlan ? planRank(tree.name, tal.name) : getRank(tree.name, tal.name);
+    if (rank >= tal.max) return "maxed";
+    if (rank > 0) return "partial";
+    return (isPlan ? canPlanAdd(tree, tal).ok : canAdd(tree, tal).ok) ? "open" : "locked";
+  }
+
+  function talentHint(){
+    return `<p class="detail-hint">${talentMode === "plan"
+      ? "Hover or focus a talent to inspect it. Click to record the next planned press; right-click to remove that talent's last planned step."
+      : "Hover or focus a talent to inspect it. Click a talent to select it and spend a point; right-click to remove one."}</p>`;
+  }
+
+  function talentDetailHtml(treeName, talName, showActions){
+    const cd = classTalents();
+    const tree = cd?.trees.find(t => t.name === treeName);
+    const tal = tree?.talents.find(t => t.name === talName);
+    if (!tree || !tal) return talentHint();
+
+    const isPlan = talentMode === "plan";
+    const rank = isPlan ? planRank(treeName, talName) : getRank(treeName, talName);
+    const actualRank = getRank(treeName, talName);
+    const chk = isPlan ? canPlanAdd(tree, tal) : canAdd(tree, tal);
+    const rem = isPlan ? planRemovalReason(treeName, talName) : removalReason(treeName, talName);
+    const desc = rank > 0 ? tal.desc[rank - 1] : tal.desc[0];
+    const nextDesc = (rank > 0 && rank < tal.max) ? tal.desc[rank] : "";
+    const reasons = [];
+    if (rank === 0 && !chk.ok) reasons.push(chk.reason);
+    else if (rank > 0 && rank < tal.max && !chk.ok) reasons.push(chk.reason);
+    if (rank > 0 && rem && showActions) reasons.push(rem);
+
+    const sub = isPlan
+      ? `${esc(treeName)} · Plan rank ${rank} of ${tal.max}${rank === tal.max ? " · Maxed" : ""} · In game ${actualRank}/${tal.max}`
+      : `${esc(treeName)} · Rank ${rank} of ${tal.max}${rank === tal.max ? " · Maxed" : ""}`;
+    const plannedLevels = isPlan
+      ? planEntries().map((e, i) => (e.tree === treeName && e.name === talName) ? 10 + i : null).filter(v => v !== null)
+      : [];
+
+    return `
+      <div class="detail-head">
+        <img class="detail-icon" src="assets/talent-icons/${esc(tal.icon)}.jpg" alt="">
+        <div class="detail-title">
+          <h3>${esc(tal.name)}</h3>
+          <div class="detail-sub">${sub}</div>
+        </div>
+        ${showActions ? `
+        <div class="detail-actions">
+          <button type="button" class="mini" data-detail-add ${chk.ok ? "" : "disabled"} title="${esc(chk.ok ? (isPlan ? "Record one planned press" : "Spend one point") : chk.reason)}">${isPlan ? "Add to Plan" : "Add point"}</button>
+          <button type="button" class="mini" data-detail-remove ${(rank > 0 && !rem) ? "" : "disabled"} title="${esc(rank <= 0 ? "No points to remove" : (rem || (isPlan ? "Remove last planned step" : "Refund one point")))}">${isPlan ? "Remove Step" : "Remove"}</button>
+        </div>` : ""}
+      </div>
+      <p class="detail-desc">${rank === 0 ? "Rank 1: " : ""}${esc(desc)}</p>
+      ${nextDesc ? `<p class="detail-next"><b>Next rank:</b> ${esc(nextDesc)}</p>` : ""}
+      ${plannedLevels.length ? `<p class="detail-next"><b>Planned press levels:</b> ${plannedLevels.join(", ")}</p>` : ""}
+      ${reasons.map(r => `<p class="detail-req">${esc(r)}</p>`).join("")}`;
+  }
+
+  function updateTalentDetail(){
+    const host = $("#talent-detail");
+    if (!host) return;
+    const shown = previewTalent || selectedTalent;
+    if (!shown){
+      host.innerHTML = talentHint();
+      return;
+    }
+    const showActions = !previewTalent && !!selectedTalent && shown.tree === selectedTalent.tree && shown.name === selectedTalent.name;
+    host.innerHTML = talentDetailHtml(shown.tree, shown.name, showActions);
+    const addBtn = host.querySelector("[data-detail-add]");
+    const remBtn = host.querySelector("[data-detail-remove]");
+    if (addBtn) addBtn.addEventListener("click", () => {
+      if (!selectedTalent) return;
+      if (talentMode === "plan") addPlanPoint(selectedTalent.tree, selectedTalent.name);
+      else addPoint(selectedTalent.tree, selectedTalent.name);
+      renderTalents();
+    });
+    if (remBtn) remBtn.addEventListener("click", () => {
+      if (!selectedTalent) return;
+      if (talentMode === "plan") removePlanTalent(selectedTalent.tree, selectedTalent.name);
+      else removePoint(selectedTalent.tree, selectedTalent.name);
+      renderTalents();
+    });
+  }
+
+  function renderNextTalent(){
+    const host = $("#next-talent");
+    if (!host) return;
+    const cd = classTalents();
+    if (!cd){
+      host.hidden = true;
+      host.innerHTML = "";
+      return;
+    }
+
+    host.hidden = false;
+    const plan = planEntries();
+    if (!plan.length){
+      host.className = "next-talent wc-well";
+      host.innerHTML = `
+        <div class="nt-body">
+          <span class="nt-label">Next talent</span>
+          <span class="nt-empty">No Level 60 plan yet. Add picks in the Level 60 Planner to see the next talent here.</span>
+        </div>`;
+      return;
+    }
+
+    const st = planStats();
+    if (!st.next){
+      const lvlNow = isCreated() ? currentLevel() : null;
+      host.className = "next-talent wc-well done";
+      host.innerHTML = `
+        <div class="nt-body">
+          <span class="nt-label">Next talent</span>
+          <span class="nt-name">Plan complete</span>
+          <span class="nt-meta">Every planned point is in the loaded build${lvlNow !== null ? ` · Level ${lvlNow}` : ""}.</span>
+        </div>`;
+      return;
+    }
+
+    const n = st.next;
+    const tree = cd.trees.find(t => t.name === n.tree);
+    const tal = tree?.talents.find(t => t.name === n.name);
+    const loadedRank = getRank(n.tree, n.name);
+    const lvlNow = isCreated() ? currentLevel() : null;
+    host.className = "next-talent wc-well";
+    host.innerHTML = `
+      ${tal ? `<img class="nt-icon" src="assets/talent-icons/${esc(tal.icon)}.jpg" alt="">` : ""}
+      <div class="nt-body">
+        <span class="nt-label">Next talent</span>
+        <span class="nt-name">${esc(n.name)}</span>
+        <span class="nt-meta">${esc(n.tree)} · next rank <b>${n.occ}</b> of ${n.max} · loaded <b>${loadedRank}</b>/${n.max} · planned level <b>${n.level}</b>${lvlNow !== null ? ` · level ${lvlNow}` : ""}</span>
+      </div>`;
+  }
+
+  function renderTalentPlan(){
+    const host = $("#talent-plan");
+    const plan = planEntries();
+    const isPlan = talentMode === "plan";
+    if (!isPlan && !plan.length){
+      host.hidden = true;
+      host.innerHTML = "";
+      return;
+    }
+
+    host.hidden = false;
+    const st = planStats();
+
+    if (!plan.length){
+      host.innerHTML = `
+        <div class="tplan-head">
+          <h3 class="tplan-title">Level 60 Planner</h3>
+          <span class="tplan-meta"><b>0</b> / 51 points planned</span>
+        </div>
+        <p class="tplan-empty">
+          Click talents above in the order you want to take them. Each press is recorded as a level:
+          the first point at level 10, the 51st point at level 60.
+        </p>`;
+      return;
+    }
+
+    const pct = st.planned ? Math.round(st.learned / st.planned * 100) : 0;
+    const lvlNow = isCreated() ? currentLevel() : null;
+
+    let nextHtml;
+    if (!st.next){
+      nextHtml = '<p class="tplan-next done"><b>Plan complete.</b> Every planned point is learned.</p>';
+    } else {
+      const n = st.next;
+      const lead = lvlNow === null
+        ? `Next planned for level ${n.level}`
+        : (lvlNow < n.level ? `Reach level ${n.level}` : "Next point");
+      const extra = lvlNow !== null && lvlNow >= n.level ? ` · planned level ${n.level}` : "";
+      nextHtml = `<p class="tplan-next"><b>${esc(lead)}:</b> ${esc(n.name)} <span class="tplan-meta">(${n.occ}/${n.max} · ${esc(n.tree)}${extra})</span></p>`;
+    }
+
+    const meta = `<span class="tplan-meta">Learned <b>${st.learned}</b> of ${st.planned} planned${lvlNow !== null ? ` · Level ${lvlNow}` : ""}${st.offPlan ? ` · ${st.offPlan} off-plan` : ""}</span>`;
+
+    let stepsHtml = "";
+    if (isPlan){
+      stepsHtml = `<div class="tplan-steps">${st.steps.map(s => {
+        const isNext = st.next && s.index === st.next.index;
+        return `<button type="button" class="tplan-step ${s.done ? "done" : isNext ? "next" : ""}"
+          data-step-tree="${esc(s.tree)}" data-step-name="${esc(s.name)}">
+          <span class="ps-lv">Lv ${s.level}</span>
+          <span class="ps-name">${esc(s.name)}</span>
+          <span class="ps-tree">${esc(s.tree)}</span>
+          <span class="ps-rank">${s.occ}/${s.max}</span>
+          <span class="ps-mark">${s.done ? "✓" : isNext ? "→" : "○"}</span>
+        </button>`;
+      }).join("")}</div>`;
+    }
+
+    host.innerHTML = `
+      <div class="tplan-head">
+        <h3 class="tplan-title">${isPlan ? "Level 60 Plan Progress" : "Level 60 Plan"}</h3>
+        ${meta}
+      </div>
+      <div class="tplan-bar"><span style="width:${pct}%"></span></div>
+      ${nextHtml}
+      ${stepsHtml}`;
+
+    $$(".tplan-step", host).forEach(btn => {
+      const tree = btn.dataset.stepTree;
+      const name = btn.dataset.stepName;
+      btn.addEventListener("mouseenter", () => { previewTalent = { tree, name }; updateTalentDetail(); });
+      btn.addEventListener("focus", () => { previewTalent = { tree, name }; updateTalentDetail(); });
+      btn.addEventListener("click", () => {
+        selectedTalent = { tree, name };
+        previewTalent = null;
+        renderTalents();
+      });
+    });
+    host.onmouseleave = () => {
+      previewTalent = null;
+      updateTalentDetail();
+    };
+  }
+
+  function renderTalents(){
+    const cd = classTalents();
+    const summary = $("#talent-summary");
+    const host = $("#talent-trees");
+    const reset = $("#talent-reset");
+    const undoBtn = $("#talent-undo");
+    const clearBtn = $("#talent-clear-plan");
+    const isPlan = talentMode === "plan";
+
+    $$("[data-talent-mode]").forEach(btn => {
+      btn.setAttribute("aria-pressed", btn.dataset.talentMode === talentMode ? "true" : "false");
+    });
+    reset.hidden = isPlan;
+    undoBtn.hidden = !isPlan;
+    clearBtn.hidden = !isPlan;
+
+    if (isPlan){
+      const plan = planEntries();
+      summary.innerHTML = `<span class="tp-line">Planned <b>${plan.length}</b> / <b>51</b> points</span>`
+        + (plan.length < 51
+          ? `<span class="talent-msg">Next press lands at level ${10 + plan.length}.</span>`
+          : '<span class="talent-msg">Level 60 plan complete.</span>');
+      undoBtn.disabled = plan.length === 0;
+      clearBtn.disabled = plan.length === 0;
+    } else {
+      const spent = totalSpent();
+      const avail = availablePoints();
+      const over = isCreated() && spent > avail;
+      if (!isCreated()){
+        summary.innerHTML = `<span class="talent-msg">Mark this character as Created and set a level to unlock talent points.</span>`
+          + (spent ? `<span class="talent-msg">Saved build: <b>${spent}</b> points.</span>` : "");
+      } else {
+        summary.innerHTML = `<span class="tp-line">Spent <b>${spent}</b> / <b>${avail}</b> available</span>`
+          + (over ? `<span class="talent-over">Over budget by ${spent - avail}. Remove points or raise the level.</span>` : "")
+          + (currentLevel() < 10 && !spent ? '<span class="talent-msg">Your first talent point arrives at level 10.</span>' : "");
+      }
+      reset.disabled = spent === 0;
+    }
+
+    if (!cd){
+      host.innerHTML = '<p class="empty-state" style="grid-column:1/-1">No talent trees are available for this class.</p>';
+      selectedTalent = null;
+      previewTalent = null;
+      renderNextTalent();
+      renderTalentPlan();
+      updateTalentDetail();
+      return;
+    }
+
+    host.innerHTML = cd.trees.map(tree => {
+      const tSpent = isPlan ? planTreeSpent(tree.name) : treeSpent(tree.name);
+      const cells = tree.talents.map(tal => {
+        const rank = isPlan ? planRank(tree.name, tal.name) : getRank(tree.name, tal.name);
+        const state = talentState(tree, tal);
+        return `<button type="button" class="tal ${state}" style="grid-column:${tal.col};grid-row:${tal.row}"
+          data-tree="${esc(tree.name)}" data-talent="${esc(tal.name)}"
+          aria-label="${esc(tal.name)}, ${isPlan ? "planned rank" : "rank"} ${rank} of ${tal.max}, ${state}"
+          aria-pressed="${rank > 0}">
+          <img src="assets/talent-icons/${esc(tal.icon)}.jpg" alt="" draggable="false">
+          <span class="rank">${rank}/${tal.max}</span>
+        </button>`;
+      }).join("");
+      return `
+        <section class="tree wc-panel" aria-label="${esc(tree.name)} talent tree">
+          <div class="tree-head">
+            <h3 class="tree-name">${esc(tree.name)}</h3>
+            <span class="tree-count"><b>${tSpent}</b> pts</span>
+          </div>
+          <div class="tree-grid">${cells}</div>
+        </section>`;
+    }).join("");
+
+    $$(".tal", host).forEach(btn => {
+      const tName = btn.dataset.tree;
+      const talName = btn.dataset.talent;
+
+      btn.addEventListener("click", () => {
+        selectedTalent = { tree: tName, name: talName };
+        previewTalent = null;
+        if (isPlan) addPlanPoint(tName, talName);
+        else addPoint(tName, talName);
+        renderTalents();
+      });
+      btn.addEventListener("contextmenu", e => {
+        e.preventDefault();
+        selectedTalent = { tree: tName, name: talName };
+        previewTalent = null;
+        if (isPlan) removePlanTalent(tName, talName);
+        else removePoint(tName, talName);
+        renderTalents();
+      });
+      btn.addEventListener("mouseenter", () => {
+        previewTalent = { tree: tName, name: talName };
+        updateTalentDetail();
+      });
+      btn.addEventListener("focus", () => {
+        previewTalent = { tree: tName, name: talName };
+        updateTalentDetail();
+      });
+    });
+
+    host.onmouseleave = () => {
+      previewTalent = null;
+      updateTalentDetail();
+    };
+
+    // if the selected talent disappeared, drop it
+    if (selectedTalent && !cd.trees.some(tr => tr.name === selectedTalent.tree && tr.talents.some(t => t.name === selectedTalent.name))){
+      selectedTalent = null;
+    }
+    renderNextTalent();
+    renderTalentPlan();
+    updateTalentDetail();
+  }
+
+  $("#talent-reset").addEventListener("click", () => {
+    if (totalSpent() === 0) return;
+    persist({ talents: {} });
+    selectedTalent = null;
+    previewTalent = null;
+    renderTalents();
+    toast("Talent build cleared.");
+  });
+
+  $$("[data-talent-mode]").forEach(btn => btn.addEventListener("click", () => {
+    if (talentMode === btn.dataset.talentMode) return;
+    talentMode = btn.dataset.talentMode;
+    previewTalent = null;
+    renderTalents();
+  }));
+
+  $("#talent-undo").addEventListener("click", undoPlanLast);
+
+  $("#talent-clear-plan").addEventListener("click", () => {
+    if (!planEntries().length) return;
+    persist({ talentPlan: [] });
+    selectedTalent = null;
+    previewTalent = null;
+    renderTalents();
+    toast("Level 60 talent plan cleared.");
+  });
+
+  /* ============================================================
+     PROFESSIONS
+     ============================================================ */
+  function skillTier(v){
+    if (v >= 300) return "Maxed";
+    if (v >= 225) return "Artisan";
+    if (v >= 150) return "Expert";
+    if (v >= 75) return "Journeyman";
+    if (v >= 1) return "Apprentice";
+    return "Not started";
+  }
+
+  function nextMilestone(v){
+    if (v >= 300) return "Maximum skill";
+    if (v <= 0) return "Apprentice at 1";
+    if (v < 75) return "Journeyman at 75";
+    if (v < 150) return "Expert at 150";
+    if (v < 225) return "Artisan at 225";
+    return "Maxed at 300";
+  }
+
+  function trackedProfessions(){
+    const list = chr.professions.map(profById).filter(Boolean).map(p => ({ ...p, secondary: false }));
+    SECONDARY_PROFS.forEach(p => list.push({ ...p, secondary: true }));
+    return list;
+  }
+
+  const skillOf = id => clampSkill(chr.profSkill[id]);
+
+  function renderProfessions(){
+    const host = $("#prof-grid");
+    host.innerHTML = trackedProfessions().map(p => {
+      const v = skillOf(p.id);
+      return `
+        <article class="prof-card wc-panel" data-prof="${esc(p.id)}">
+          <div class="prof-head">
+            ${p.secondary
+              ? `<span class="prof-jewel" aria-hidden="true"></span>`
+              : `<img class="prof-ico" src="${profIcon(p.id)}" alt="">`}
+            <div class="prof-name">
+              <h3>${esc(p.name)}</h3>
+              <div class="prof-kind">${esc(p.secondary ? "Secondary" : p.kind)}</div>
+            </div>
+            <span class="prof-tier" data-tier>${skillTier(v)}</span>
+          </div>
+          <div class="prof-controls">
+            <input type="range" class="skill-range" min="0" max="300" step="1" value="${v}" style="--p:${(v / 300 * 100).toFixed(1)}%" aria-label="${esc(p.name)} skill">
+            <div class="skill-row">
+              <input type="number" class="skill-num" min="0" max="300" step="1" value="${v}" inputmode="numeric" aria-label="${esc(p.name)} skill value">
+              <span class="skill-of">/ 300</span>
+              <span class="skill-next" data-next>${nextMilestone(v)}</span>
+            </div>
+          </div>
+        </article>`;
+    }).join("");
+
+    $$(".prof-card", host).forEach(card => {
+      const id = card.dataset.prof;
+      const range = card.querySelector(".skill-range");
+      const num = card.querySelector(".skill-num");
+      const tierEl = card.querySelector("[data-tier]");
+      const nextEl = card.querySelector("[data-next]");
+
+      const paint = v => {
+        tierEl.textContent = skillTier(v);
+        nextEl.textContent = nextMilestone(v);
+        range.value = String(v);
+        range.style.setProperty("--p", (v / 300 * 100).toFixed(1) + "%");
+        num.value = String(v);
+      };
+      const save = v => {
+        persist({ profSkill: { ...chr.profSkill, [id]: v } });
+      };
+
+      range.addEventListener("input", () => {
+        const v = clampSkill(range.value);
+        save(v);
+        num.value = String(v);
+        range.style.setProperty("--p", (v / 300 * 100).toFixed(1) + "%");
+        tierEl.textContent = skillTier(v);
+        nextEl.textContent = nextMilestone(v);
+      });
+
+      num.addEventListener("input", () => {
+        if (num.value === "") return;
+        const raw = Number(num.value);
+        if (!Number.isFinite(raw)) return;
+        const v = clampSkill(raw);
+        save(v);
+        range.value = String(v);
+        range.style.setProperty("--p", (v / 300 * 100).toFixed(1) + "%");
+        tierEl.textContent = skillTier(v);
+        nextEl.textContent = nextMilestone(v);
+      });
+
+      num.addEventListener("blur", () => {
+        if (num.value === ""){
+          paint(skillOf(id));
+          return;
+        }
+        const v = clampSkill(num.value);
+        save(v);
+        paint(v);
+      });
+    });
+  }
+
+  /* ============================================================
+     CRAFTING CALCULATOR
+     ============================================================ */
+  const craftNorm = s => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+  const clampQty = n => Math.min(9999, Math.max(1, Math.floor(Number(n) || 1)));
+  const clampOwned = n => Math.min(999999, Math.max(0, Math.floor(Number(n) || 0)));
+  const newCraftId = () => `cf_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const saveCrafting = () => persist({ crafting: chr.crafting });
+  const craftPicks = new Map(); // itemId -> { loading, candidates, message }
+
+  function combinedMaterials(){
+    const map = new Map();
+    chr.crafting.items.forEach(item => {
+      if (item.done) return;
+      const mult = clampQty(item.qty);
+      item.materials.forEach(m => {
+        const key = craftNorm(m.name);
+        if (!key) return;
+        const entry = map.get(key) || {
+          key,
+          name: String(m.name || "").trim().replace(/\s+/g, " "),
+          required: 0
+        };
+        entry.required += mult * clampQty(m.qty);
+        map.set(key, entry);
+      });
+    });
+    return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  function toggleCraftItem(id){
+    const item = chr.crafting.items.find(i => i.id === id);
+    if (!item) return;
+    const owned = chr.crafting.owned;
+    if (!item.done){
+      const consumed = {};
+      const needs = new Map();
+      item.materials.forEach(m => {
+        const key = craftNorm(m.name);
+        if (!key) return;
+        needs.set(key, (needs.get(key) || 0) + clampQty(item.qty) * clampQty(m.qty));
+      });
+      needs.forEach((amount, key) => {
+        const have = clampOwned(owned[key]);
+        if (have > 0){
+          const take = Math.min(have, amount);
+          owned[key] = have - take;
+          consumed[key] = take;
+        }
+      });
+      item.consumed = consumed;
+      item.done = true;
+      saveCrafting();
+      renderCrafting();
+      toast(`${item.name.trim() || "Item"} crafted. Materials subtracted from owned.`);
+    } else {
+      const consumed = item.consumed || {};
+      Object.keys(consumed).forEach(key => {
+        owned[key] = clampOwned(owned[key]) + clampOwned(consumed[key]);
+      });
+      item.consumed = null;
+      item.done = false;
+      saveCrafting();
+      renderCrafting();
+      toast(`${item.name.trim() || "Item"} restored to the list.`);
+    }
+  }
+
+  function renderCraftSummary(){
+    const host = $("#craft-summary");
+    const items = chr.crafting.items;
+    if (!items.length){
+      host.innerHTML = '<p class="craft-empty-note">Add an item to craft to see the combined material list.</p>';
+      return;
+    }
+    const rows = combinedMaterials();
+    if (!rows.length){
+      const remaining = items.filter(i => !i.done).length;
+      host.innerHTML = remaining
+        ? '<p class="craft-empty-note">Add materials to the items above to build the combined list.</p>'
+        : '<p class="craft-empty-note">All items crafted. Untick one above to bring its materials back.</p>';
+      return;
+    }
+    const owned = chr.crafting.owned;
+    host.innerHTML = `
+      <div class="mat-head">
+        <span>Material</span><span>Required</span><span>Owned</span><span>Still need</span>
+      </div>
+      ${rows.map(r => {
+        const have = clampOwned(owned[r.key]);
+        const need = Math.max(0, r.required - have);
+        const spare = Math.max(0, have - r.required);
+        const extra = spare
+          ? `<span class="mat-spare">+${spare} spare</span>`
+          : (need === 0 ? '<span class="mat-ready">ready</span>' : "");
+        return `
+          <div class="mat-row" data-key="${esc(r.key)}">
+            <span class="mat-name">${esc(r.name)}</span>
+            <span class="mat-req"><b>${r.required}</b></span>
+            <span class="mat-owned">
+              <input type="number" class="num-input" data-own="${esc(r.key)}" min="0" max="999999" step="1" inputmode="numeric" value="${have}" aria-label="Owned ${esc(r.name)}">
+            </span>
+            <span class="mat-need">
+              <b class="need-val${need === 0 ? " ok" : ""}">${need}</b>${extra}
+            </span>
+          </div>`;
+      }).join("")}`;
+
+    $$("[data-own]", host).forEach(inp => {
+      const key = inp.dataset.own;
+      inp.addEventListener("input", () => {
+        if (inp.value === "") return;
+        const have = clampOwned(inp.value);
+        chr.crafting.owned[key] = have;
+        saveCrafting();
+        const row = inp.closest(".mat-row");
+        const required = Number(row.querySelector(".mat-req b").textContent);
+        const need = Math.max(0, required - have);
+        const spare = Math.max(0, have - required);
+        const val = row.querySelector(".need-val");
+        val.textContent = String(need);
+        val.classList.toggle("ok", need === 0);
+        row.querySelectorAll(".mat-spare, .mat-ready").forEach(el => el.remove());
+        if (spare || need === 0){
+          const tag = document.createElement("span");
+          tag.className = spare ? "mat-spare" : "mat-ready";
+          tag.textContent = spare ? `+${spare} spare` : "ready";
+          row.querySelector(".mat-need").appendChild(tag);
+        }
+      });
+      inp.addEventListener("blur", () => {
+        const have = clampOwned(inp.value);
+        inp.value = String(have);
+        chr.crafting.owned[key] = have;
+        saveCrafting();
+      });
+    });
+  }
+
+  function craftPickHtml(item){
+    const state = craftPicks.get(item.id);
+    if (!state) return "";
+    if (state.loading){
+      return '<div class="craft-pick"><p class="craft-pick-msg waiting">Pulling materials...</p></div>';
+    }
+    if (state.candidates && state.candidates.length){
+      return `<div class="craft-pick">
+        <span class="lbl">Choose a recipe</span>
+        <div class="craft-pick-list">${state.candidates.map((r, i) =>
+          `<button type="button" class="mini" data-pick="${i}">${esc(r.name)}</button>`).join("")}</div>
+      </div>`;
+    }
+    if (state.message){
+      return `<div class="craft-pick"><p class="craft-pick-msg">${esc(state.message)}</p></div>`;
+    }
+    return "";
+  }
+
+  async function applyRecipe(itemId, recipe){
+    craftPicks.set(itemId, { loading: true });
+    renderCrafting();
+    try {
+      const full = await CRAFTING.resolve(recipe);
+      const item = chr.crafting.items.find(x => x.id === itemId);
+      if (!item) return;
+      item.name = full.name || item.name;
+      item.materials = full.reagents.map(r => ({ name: r.name, qty: clampQty(r.qty) }));
+      craftPicks.delete(itemId);
+      saveCrafting();
+      renderCrafting();
+      const n = full.reagents.length;
+      toast(n
+        ? `Pulled ${n} material${n === 1 ? "" : "s"} for ${item.name}.`
+        : `${item.name} has no listed materials.`);
+    } catch (err) {
+      craftPicks.set(itemId, { message: err.message || "Could not pull materials." });
+      renderCrafting();
+      toast(err.message || "Could not pull materials.");
+    }
+  }
+
+  async function pullMaterials(itemId){
+    const item = chr.crafting.items.find(x => x.id === itemId);
+    if (!item || item.done) return;
+    const name = String(item.name || "").trim();
+    const q = craftNorm(name);
+    if (!name){
+      toast("Enter the item name first.");
+      const card = $$(".craft-item").find(x => x.dataset.item === itemId);
+      card?.querySelector('[data-field="name"]')?.focus();
+      return;
+    }
+
+    craftPicks.set(itemId, { loading: true });
+    renderCrafting();
+
+    try {
+      const { recipes } = await CRAFTING.search(name);
+      // Ignore the result if the item was renamed or removed while searching.
+      if (!chr.crafting.items.some(x => x.id === itemId) || craftNorm(item.name) !== q) return;
+
+      if (!recipes.length){
+        craftPicks.set(itemId, {
+          message: `No recipe found for "${name}". Check the spelling or add the materials manually.`
+        });
+        renderCrafting();
+        toast("No recipe found.");
+        return;
+      }
+
+      const exact = recipes.filter(r => craftNorm(r.name) === q);
+      if (exact.length === 1){
+        await applyRecipe(itemId, exact[0]);
+        return;
+      }
+      if (recipes.length === 1){
+        await applyRecipe(itemId, recipes[0]);
+        return;
+      }
+
+      const score = value => {
+        const n = craftNorm(value);
+        return n === q ? 0 : n.startsWith(q) ? 1 : n.includes(q) ? 2 : 3;
+      };
+      const candidates = [...recipes]
+        .sort((a, b) => score(a.name) - score(b.name) || a.name.localeCompare(b.name))
+        .slice(0, 8);
+      craftPicks.set(itemId, { candidates });
+      renderCrafting();
+    } catch (err) {
+      craftPicks.set(itemId, { message: err.message || "Could not reach the recipe database." });
+      renderCrafting();
+      toast(err.message || "Could not reach the recipe database.");
+    }
+  }
+
+  function renderCraftItems(){
+    const host = $("#craft-items");
+    const items = chr.crafting.items;
+    if (!items.length){
+      host.innerHTML = '<p class="empty-state">No items yet. Click "+ Add Item" to add the first thing you want to craft.</p>';
+      return;
+    }
+
+    host.innerHTML = items.map(item => {
+      const id = esc(item.id);
+      const dis = item.done ? "disabled" : "";
+      const pulling = craftPicks.get(item.id)?.loading;
+      const mats = item.materials.length
+        ? item.materials.map((m, idx) => `
+            <div class="mat-edit-row" data-mat="${idx}">
+              <input type="text" class="craft-input" data-mat-name placeholder="Material name" value="${esc(m.name)}" aria-label="Material ${idx + 1} for ${esc(item.name || "item")}" maxlength="80" ${dis}>
+              <input type="number" class="num-input" data-mat-qty min="1" max="9999" step="1" inputmode="numeric" value="${m.qty}" aria-label="Quantity of material ${idx + 1}" ${dis}>
+              <button type="button" class="icon-btn" data-remove-mat aria-label="Remove material line ${idx + 1}" ${dis}>×</button>
+            </div>`).join("")
+        : '<p class="craft-hint">No materials yet. Add what one piece needs.</p>';
+
+      return `
+        <article class="craft-item wc-panel${item.done ? " done" : ""}" data-item="${id}">
+          <div class="craft-item-head">
+            <button type="button" class="craft-tick" data-tick aria-pressed="${item.done}"
+              aria-label="${item.done ? "Mark as not crafted" : "Mark as crafted"}: ${esc(item.name || "item")}"
+              title="${item.done ? "Untick to return this item to the list and restore its materials to owned" : "Tick when crafted. Subtracts its materials from owned"}">${item.done ? "✓" : "○"}</button>
+            <div class="craft-fld grow">
+              <label class="lbl" for="ci-name-${id}">Item</label>
+              <input type="text" class="craft-input" id="ci-name-${id}" data-field="name" placeholder="e.g. Copper Bracers" value="${esc(item.name)}" maxlength="80" ${dis}>
+            </div>
+            <div class="craft-fld">
+              <label class="lbl" for="ci-qty-${id}">Qty</label>
+              <input type="number" class="num-input" id="ci-qty-${id}" data-field="qty" min="1" max="9999" step="1" inputmode="numeric" value="${item.qty}" ${dis}>
+            </div>
+            <button type="button" class="mini danger" data-remove-item>Remove</button>
+          </div>
+          <div class="mat-edit-list">${mats}</div>
+          <div class="craft-actions">
+            <button type="button" class="mini" data-pull-materials ${dis || pulling ? "disabled" : ""}>${pulling ? "Pulling..." : "Pull Materials"}</button>
+            <button type="button" class="mini craft-add-mat" data-add-mat ${dis}>+ Add material</button>
+          </div>
+          ${craftPickHtml(item)}
+        </article>`;
+    }).join("");
+
+    $$(".craft-item", host).forEach(el => {
+      const id = el.dataset.item;
+      const item = chr.crafting.items.find(x => x.id === id);
+      if (!item) return;
+
+      el.querySelector("[data-tick]").addEventListener("click", () => toggleCraftItem(id));
+      el.querySelector("[data-remove-item]").addEventListener("click", () => {
+        chr.crafting.items = chr.crafting.items.filter(x => x.id !== id);
+        craftPicks.delete(id);
+        saveCrafting();
+        renderCrafting();
+      });
+
+      el.querySelector("[data-pull-materials]").addEventListener("click", () => pullMaterials(id));
+      $$("[data-pick]", el).forEach(btn => btn.addEventListener("click", () => {
+        const state = craftPicks.get(id);
+        const recipe = state?.candidates?.[Number(btn.dataset.pick)];
+        if (recipe) applyRecipe(id, recipe);
+      }));
+
+      const nameEl = el.querySelector('[data-field="name"]');
+      nameEl.addEventListener("input", e => {
+        item.name = e.target.value;
+        if (craftPicks.has(id)){
+          craftPicks.delete(id);
+          el.querySelector(".craft-pick")?.remove();
+        }
+        saveCrafting();
+        renderCraftSummary();
+      });
+      nameEl.addEventListener("blur", e => {
+        item.name = e.target.value.trim();
+        e.target.value = item.name;
+        saveCrafting();
+        renderCraftSummary();
+      });
+
+      const qtyEl = el.querySelector('[data-field="qty"]');
+      qtyEl.addEventListener("input", e => {
+        item.qty = clampQty(e.target.value);
+        saveCrafting();
+        renderCraftSummary();
+      });
+      qtyEl.addEventListener("blur", e => {
+        item.qty = clampQty(e.target.value);
+        e.target.value = String(item.qty);
+        saveCrafting();
+        renderCraftSummary();
+      });
+
+      $$(".mat-edit-row", el).forEach(row => {
+        const idx = Number(row.dataset.mat);
+        const mName = row.querySelector("[data-mat-name]");
+        const mQty = row.querySelector("[data-mat-qty]");
+
+        mName.addEventListener("input", e => {
+          if (!item.materials[idx]) return;
+          item.materials[idx].name = e.target.value;
+          saveCrafting();
+          renderCraftSummary();
+        });
+        mName.addEventListener("blur", e => {
+          if (!item.materials[idx]) return;
+          item.materials[idx].name = e.target.value.trim();
+          e.target.value = item.materials[idx].name;
+          saveCrafting();
+          renderCraftSummary();
+        });
+        mQty.addEventListener("input", e => {
+          if (!item.materials[idx]) return;
+          item.materials[idx].qty = clampQty(e.target.value);
+          saveCrafting();
+          renderCraftSummary();
+        });
+        mQty.addEventListener("blur", e => {
+          if (!item.materials[idx]) return;
+          item.materials[idx].qty = clampQty(e.target.value);
+          e.target.value = String(item.materials[idx].qty);
+          saveCrafting();
+          renderCraftSummary();
+        });
+        row.querySelector("[data-remove-mat]").addEventListener("click", () => {
+          item.materials.splice(idx, 1);
+          saveCrafting();
+          renderCrafting();
+        });
+      });
+
+      el.querySelector("[data-add-mat]").addEventListener("click", () => {
+        item.materials.push({ name: "", qty: 1 });
+        saveCrafting();
+        renderCrafting();
+        const fresh = $$(".craft-item", host).find(x => x.dataset.item === id);
+        const rows = fresh ? fresh.querySelectorAll(".mat-edit-row") : [];
+        rows[rows.length - 1]?.querySelector("[data-mat-name]")?.focus();
+      });
+    });
+  }
+
+  function renderCrafting(){
+    renderCraftItems();
+    renderCraftSummary();
+  }
+
+  $("#craft-add-item").addEventListener("click", () => {
+    const item = { id: newCraftId(), name: "", qty: 1, done: false, consumed: null, materials: [{ name: "", qty: 1 }] };
+    chr.crafting.items.push(item);
+    saveCrafting();
+    renderCrafting();
+    const fresh = $$(".craft-item").find(x => x.dataset.item === item.id);
+    fresh?.querySelector('[data-field="name"]')?.focus();
+  });
+
+  /* ============================================================
+     LEVELING CHECKLIST
+     ============================================================ */
+  function renderChecklist(){
+    const list = chr.checklist;
+    const done = list.filter(i => i.done).length;
+    $("#check-count").textContent = `${done} of ${list.length} complete`;
+    const host = $("#check-list");
+
+    if (!list.length){
+      host.innerHTML = '<li class="check-empty">No goals yet. Add a milestone like "Finish the starting zone" or "Buy your mount".</li>';
+      return;
+    }
+
+    host.innerHTML = list.map(item => `
+      <li class="check-item${item.done ? " done" : ""}" data-id="${esc(item.id)}">
+        <button type="button" class="check-mark" data-toggle aria-pressed="${item.done}" aria-label="${item.done ? "Mark as not done" : "Mark as done"}: ${esc(item.text)}">${item.done ? "✓" : "○"}</button>
+        <span class="check-text">${esc(item.text)}</span>
+        <button type="button" class="check-del" data-del aria-label="Delete ${esc(item.text)}">×</button>
+      </li>`).join("");
+
+    $$(".check-item", host).forEach(li => {
+      const id = li.dataset.id;
+      li.querySelector("[data-toggle]").addEventListener("click", () => {
+        chr.checklist = chr.checklist.map(i => i.id === id ? { ...i, done: !i.done } : i);
+        persist({ checklist: chr.checklist });
+        renderChecklist();
+      });
+      li.querySelector("[data-del]").addEventListener("click", () => {
+        chr.checklist = chr.checklist.filter(i => i.id !== id);
+        persist({ checklist: chr.checklist });
+        renderChecklist();
+      });
+    });
+  }
+
+  function addCheckItem(){
+    const input = $("#check-input");
+    const text = input.value.trim();
+    if (!text){
+      input.focus();
+      return;
+    }
+    const item = {
+      id: `ck_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      text: text.slice(0, 120),
+      done: false
+    };
+    chr.checklist = [...chr.checklist, item];
+    persist({ checklist: chr.checklist });
+    input.value = "";
+    renderChecklist();
+    input.focus();
+  }
+
+  $("#check-add-btn").addEventListener("click", addCheckItem);
+  $("#check-input").addEventListener("keydown", e => {
+    if (e.key === "Enter"){
+      e.preventDefault();
+      addCheckItem();
+    }
+  });
+
+  /* ============================================================
+     NOTES
+     ============================================================ */
+  const notesEl = $("#notes");
+  notesEl.value = chr.notes;
+  let notesTimer = null;
+  let savedTimer = null;
+
+  function saveNotes(){
+    persist({ notes: notesEl.value });
+    const el = $("#notes-saved");
+    el.textContent = "Saved";
+    clearTimeout(savedTimer);
+    savedTimer = setTimeout(() => { el.textContent = ""; }, 1800);
+  }
+
+  notesEl.addEventListener("input", () => {
+    clearTimeout(notesTimer);
+    notesTimer = setTimeout(saveNotes, 350);
+  });
+  notesEl.addEventListener("blur", () => {
+    clearTimeout(notesTimer);
+    saveNotes();
+  });
+
+  /* ============================================================
+     EDIT / DELETE CHARACTER
+     ============================================================ */
+  const editDialog = $("#edit-dialog");
+  const EDIT_NAME_RE = /^[A-Za-z][A-Za-z'\-]{1,19}$/;
+
+  function fillSelect(sel, items, preferred){
+    sel.innerHTML = items.map(it => `<option value="${esc(it.id)}">${esc(it.name)}</option>`).join("");
+    if (preferred && items.some(it => it.id === preferred)) sel.value = preferred;
+    else if (items.length) sel.value = items[0].id;
+  }
+
+  const editFactions = () => FACTIONS.filter(f => f.id === "alliance" || f.id === "horde");
+  const editRacesFor = faction => [
+    ...RACES.filter(r => r.faction === faction),
+    ...RACES.filter(r => r.faction === "skyborne")
+  ];
+  function editClassesFor(raceId, faction){
+    const race = raceById(raceId);
+    if (!race) return [];
+    return race.classes
+      .filter(c => !c.only || c.only.toLowerCase() === faction)
+      .map(c => classById(c.id))
+      .filter(Boolean);
+  }
+  const editRolesFor = clsId => (CLASS_ROLES[clsId] || []).map(id => roleById(id)).filter(Boolean);
+
+  function populateEditRaces(preferred){
+    fillSelect($("#edit-race"), editRacesFor($("#edit-faction").value), preferred);
+  }
+  function populateEditClasses(preferred){
+    fillSelect($("#edit-class"), editClassesFor($("#edit-race").value, $("#edit-faction").value), preferred);
+  }
+  function populateEditRoles(preferred){
+    fillSelect($("#edit-role"), editRolesFor($("#edit-class").value), preferred);
+  }
+
+  function openEditDialog(){
+    const parts = String(chr.name || "").trim().split(/\s+/);
+    $("#edit-first").value = parts[0] || "";
+    $("#edit-last").value = parts.slice(1).join(" ") || "";
+    fillSelect($("#edit-gender"), GENDERS, chr.gender);
+    fillSelect($("#edit-faction"), editFactions(), chr.faction === "horde" ? "horde" : "alliance");
+    populateEditRaces(chr.race);
+    populateEditClasses(chr.cls);
+    populateEditRoles(chr.role);
+    $("#edit-err").textContent = "";
+    editDialog.showModal();
+    setTimeout(() => $("#edit-first").focus(), 30);
+  }
+
+  function saveEdit(){
+    const errEl = $("#edit-err");
+    const first = $("#edit-first").value.trim();
+    const last = $("#edit-last").value.trim();
+    if (!EDIT_NAME_RE.test(first) || !EDIT_NAME_RE.test(last)){
+      errEl.textContent = "Enter a first and last name (2 to 20 letters; apostrophes and hyphens allowed).";
+      (!EDIT_NAME_RE.test(first) ? $("#edit-first") : $("#edit-last")).focus();
+      return;
+    }
+
+    const faction = $("#edit-faction").value;
+    const raceId = $("#edit-race").value;
+    const clsId = $("#edit-class").value;
+    const roleId = $("#edit-role").value;
+    const gender = $("#edit-gender").value;
+
+    if (!editRacesFor(faction).some(r => r.id === raceId) ||
+        !editClassesFor(raceId, faction).some(c => c.id === clsId) ||
+        !(CLASS_ROLES[clsId] || []).includes(roleId)){
+      errEl.textContent = "That faction, race, class and role combination isn't valid.";
+      return;
+    }
+
+    const oldName = chr.name || "";
+    const newName = `${first} ${last}`;
+    const patch = { name: newName, gender, faction, race: raceId, cls: clsId, role: roleId };
+    if (clsId !== chr.cls){
+      patch.talents = {};
+      patch.talentPlan = [];
+    }
+
+    const unlinked = newName !== oldName && chr.armory && chr.armory.href;
+    if (unlinked){
+      const rest = { ...chr.armory };
+      delete rest.href;
+      delete rest.importedAt;
+      delete rest.refreshedAt;
+      delete rest.avatar;
+      patch.armory = { ...rest, origin: "sync", name: newName };
+    }
+
+    persist(patch);
+    editDialog.close();
+    renderHeader();
+    renderTalents();
+    renderProfessions();
+    toast(unlinked
+      ? `${newName} updated. Refresh from the armory bar to sync the new name.`
+      : `${newName} updated.`);
+  }
+
+  $("#edit-character").addEventListener("click", openEditDialog);
+  $("#edit-cancel").addEventListener("click", () => editDialog.close());
+  $("#edit-save").addEventListener("click", saveEdit);
+  editDialog.addEventListener("click", e => {
+    if (e.target === editDialog) editDialog.close();
+  });
+  $$("#edit-dialog .art-input").forEach(el => el.addEventListener("keydown", e => {
+    if (e.key === "Enter"){
+      e.preventDefault();
+      saveEdit();
+    }
+  }));
+
+  $("#edit-faction").addEventListener("change", () => {
+    const prevRace = $("#edit-race").value;
+    const prevClass = $("#edit-class").value;
+    const prevRole = $("#edit-role").value;
+    populateEditRaces(prevRace);
+    populateEditClasses(prevClass);
+    populateEditRoles(prevRole);
+  });
+  $("#edit-race").addEventListener("change", () => {
+    const prevClass = $("#edit-class").value;
+    const prevRole = $("#edit-role").value;
+    populateEditClasses(prevClass);
+    populateEditRoles(prevRole);
+  });
+  $("#edit-class").addEventListener("change", () => populateEditRoles($("#edit-role").value));
+
+  $("#delete-character").addEventListener("click", async () => {
+    const ok = window.confirm(`Delete ${chr.name || "this character"}? This removes the character and all plan data from the companion.`);
+    if (!ok) return;
+    writeCharacters(readCharacters().filter(c => c.id !== chr.id));
+    await AppStore.flush();
+    window.location.href = "index.html";
+  });
+
+  /* ---------- boot ---------- */
+  renderHeader();
+  renderTalents();
+  renderProfessions();
+  renderCrafting();
+  renderChecklist();
+  if (new URLSearchParams(location.search).get("imported") === "1"){
+    toast("Imported from WoW Forever Data.");
+  }
+}
+</script>
+</body>
+</html>

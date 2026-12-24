@@ -1,0 +1,16 @@
+# Rust build output
+src-tauri/target/
+src-tauri/gen/
+
+# Portable app state (created next to the executable at runtime)
+app-data/
+
+# Release output (executable is attached to GitHub Releases)
+dist/
+
+# Python cache from local tooling
+__pycache__/
+*.pyc
+
+# Local scratch files
+_*.html

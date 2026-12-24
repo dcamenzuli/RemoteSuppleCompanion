@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character Planner - Remote Supple Companion</title>
+<meta name="description" content="Plan a World of Warcraft: Forever character: faction, race, class, role and professions.">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/ui.css">
+<style>
+/* ============================================================
+   HEADER
+   ============================================================ */
+.top{padding:22px 0 0}
+.top-frame{margin-top:34px}
+.top-body{padding:28px 34px 26px}
+
+.back{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  font-family:var(--font-label);
+  font-size:10.5px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--gold);
+  text-decoration:none;
+  margin-bottom:12px;
+}
+.back:hover{color:var(--gold-hi);text-decoration:none}
+.back-row{display:flex;flex-wrap:wrap;gap:6px 20px;margin-bottom:12px}
+.back-row .back{margin-bottom:0}
+.top .lede{max-width:72ch;font-size:16.5px}
+
+/* ============================================================
+   SHELL
+   ============================================================ */
+main.wrap{padding-top:48px;padding-bottom:40px}
+
+.planner-body{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 316px;
+  gap:32px;
+  padding:32px 34px 34px;
+  align-items:start;
+}
+@media (max-width:1024px){
+  .planner-body{grid-template-columns:1fr;gap:30px}
+}
+
+.col-main{min-width:0}
+
+/* steps */
+.step-h{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  font-family:var(--font-heading);
+  font-weight:400;
+  font-size:22px;
+  letter-spacing:.02em;
+  color:var(--gold-hi);
+  text-shadow:0 1px 2px #000;
+}
+.step-h::before{
+  content:"";
+  width:16px;height:16px;
+  flex:none;
+  background:url("assets/art/jewels.webp") 0 0 / 200% 200% no-repeat;
+}
+.step .sub{
+  margin:6px 0 18px;
+  font-size:13px;
+  color:var(--muted);
+}
+
+.step-divider{height:20px;margin:28px 0;background:url("assets/art/divider.webp") center / 100% 100% no-repeat;opacity:.8}
+
+/* fields */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.fields{display:grid;gap:20px}
+@media (max-width:640px){ .grid{grid-template-columns:1fr} }
+
+.field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.field.wide{grid-column:1/-1}
+
+label,.legend{
+  font-family:var(--font-label);
+  font-size:9.5px;
+  letter-spacing:.17em;
+  text-transform:uppercase;
+  color:#a9b1bd;
+}
+.req{color:var(--gold-hi)}
+
+input[type="text"]{
+  width:100%;
+  border:18px solid transparent;
+  border-image:url("assets/art/input-frame.webp") 78 fill / 18px stretch;
+  background:#0a0e13;
+  font:16px/1.2 var(--font-prose);
+  color:var(--body);
+  padding:0 6px;
+  min-height:58px;
+  transition:filter 120ms;
+}
+input[type="text"]::placeholder{color:#68707d}
+input[type="text"]:hover{filter:brightness(1.12)}
+input[type="text"]:focus{outline:none;filter:brightness(1.22)}
+input[type="text"]:focus-visible{box-shadow:0 0 0 2px rgba(135,222,255,.55)}
+
+.hint{font-size:11.5px;color:var(--muted);margin:0;min-height:15px}
+.err{font-size:12px;color:var(--danger);margin:0;min-height:0}
+.field.invalid input[type="text"]{filter:brightness(1.1) sepia(.5) hue-rotate(-40deg) saturate(3)}
+.field.invalid .picker{outline:1px solid rgba(239,68,68,.6);outline-offset:4px}
+
+/* ============================================================
+   OPTION BUTTONS (faction / race / class)
+   ============================================================ */
+.picker{display:grid;gap:9px}
+.picker.factions{grid-template-columns:1fr 1fr}
+@media (max-width:560px){ .picker.factions{grid-template-columns:1fr} }
+/* races: 2x2 per faction, Skyborne alone and centred on the row below */
+.picker.races{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.picker.races .opt{flex:0 1 calc(50% - 4.5px);max-width:calc(50% - 4.5px)}
+.picker.classes{grid-template-columns:repeat(auto-fill,minmax(192px,1fr))}
+/* square counts get a square grid (9 classes = 3x3, 4 classes = 2x2) */
+.picker[data-cols]{grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+
+.picker-empty{
+  grid-column:1/-1;
+  margin:0;padding:14px;text-align:center;font-size:12.5px;color:var(--muted);
+  border:1px dashed rgba(200,162,74,.45);
+}
+
+.opt{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  text-align:left;
+  cursor:pointer;
+  border:11px solid transparent;
+  border-image:url("assets/art/human-key.webp") 24 fill / 11px stretch;
+  background:none;
+  font-family:var(--font-command);
+  font-size:14px;
+  letter-spacing:.03em;
+  line-height:1.15;
+  color:#dfe3e9;
+  padding:2px 10px;
+  min-height:58px;
+  transition:filter 120ms, color 120ms;
+}
+.picker.factions .opt{justify-content:center}
+.opt:hover{filter:brightness(1.16);color:#fff}
+.opt:active{filter:brightness(.92)}
+.opt:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.opt[aria-pressed="true"]{
+  color:var(--gold-hi);
+  filter:brightness(1.2) sepia(.25);
+  box-shadow:0 0 22px -6px rgba(244,207,31,.65);
+}
+
+.opt img{
+  width:34px;height:34px;
+  flex:none;
+  object-fit:cover;
+  border:1px solid #000;
+  box-shadow:0 0 0 1px rgba(200,162,74,.5);
+  background:#0b0f14;
+}
+.opt.crest img{
+  width:38px;height:42px;
+  object-fit:contain;
+  border:0;
+  box-shadow:none;
+  background:transparent;
+}
+.opt .txt{min-width:0}
+.opt .txt b{display:block;font-weight:400;overflow-wrap:anywhere}
+.opt .on{
+  display:block;
+  margin-top:3px;
+  font-family:var(--font-label);
+  font-size:7.5px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--muted);
+  overflow-wrap:anywhere;
+}
+.opt[aria-pressed="true"] .on{color:#d8b74e}
+
+/* ============================================================
+   ROLES
+   ============================================================ */
+.roles{display:flex;gap:9px;flex-wrap:wrap}
+
+.role{
+  flex:1 1 0;
+  min-width:88px;
+  cursor:pointer;
+  border:11px solid transparent;
+  border-image:url("assets/art/human-key.webp") 24 fill / 11px stretch;
+  background:none;
+  min-height:54px;
+  padding:2px 6px;
+  font-family:var(--font-command);
+  font-size:14.5px;
+  letter-spacing:.05em;
+  color:#dfe3e9;
+  transition:filter 120ms, color 120ms;
+}
+.role:hover:not(:disabled){filter:brightness(1.16);color:#fff}
+.role:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.role[aria-pressed="true"]{
+  color:var(--gold-hi);
+  filter:brightness(1.2) sepia(.25);
+  box-shadow:0 0 22px -6px rgba(244,207,31,.65);
+}
+.role:disabled{opacity:.32;cursor:not-allowed}
+
+/* ============================================================
+   PROFESSIONS
+   ============================================================ */
+.prof-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.counter{font-family:var(--font-label);font-size:11.5px;color:var(--muted);letter-spacing:.04em}
+.counter.full{color:var(--ok)}
+
+.chips{
+  display:grid;
+  grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));
+  gap:9px;
+  margin-top:16px;
+}
+@media (max-width:700px){ .chips{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:440px){ .chips{grid-template-columns:1fr} }
+
+.chip{
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  width:100%;
+  min-width:0;
+  cursor:pointer;
+  border:11px solid transparent;
+  border-image:url("assets/art/human-key.webp") 24 fill / 11px stretch;
+  background:none;
+  padding:2px 8px;
+  min-height:58px;
+  font-family:var(--font-command);
+  font-size:13.5px;
+  letter-spacing:.03em;
+  color:#dfe3e9;
+  transition:filter 120ms, color 120ms;
+}
+.chip:hover:not(:disabled){filter:brightness(1.16);color:#fff}
+.chip:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.chip[aria-pressed="true"]{
+  color:var(--gold-hi);
+  filter:brightness(1.2) sepia(.25);
+  box-shadow:0 0 22px -6px rgba(244,207,31,.65);
+}
+.chip:disabled{opacity:.3;cursor:not-allowed}
+.chip.rec{
+  box-shadow:0 0 22px -6px rgba(244,207,31,.6);
+}
+.chip img{
+  width:24px;height:24px;
+  flex:none;
+  object-fit:cover;
+  border:1px solid #000;
+  box-shadow:0 0 0 1px rgba(200,162,74,.45);
+}
+.chip .txt{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  line-height:1.15;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.chip .txt b{font-weight:400}
+.chip .kind{font-family:var(--font-label);font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+
+.recs{
+  margin-top:16px;
+  padding:12px 14px;
+  font-size:13.5px;
+  border:1px solid rgba(200,162,74,.4);
+  background:rgba(244,207,31,.045);
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  align-items:center;
+}
+.recs[hidden]{display:none}
+.recs strong{color:var(--gold-hi);font-weight:400;font-family:var(--font-command)}
+
+.src-note{font-size:11px;color:#6f7683;margin:16px 0 0}
+.src-note a{color:var(--gold);text-decoration:none}
+.src-note a:hover{text-decoration:underline;color:var(--gold-hi)}
+
+/* ============================================================
+   ACTIONS
+   ============================================================ */
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px;align-items:center}
+
+.mini{
+  cursor:pointer;
+  border:10px solid transparent;
+  border-image:url("assets/art/human-key.webp") 24 fill / 10px stretch;
+  background:none;
+  min-height:46px;
+  padding:0 12px;
+  font-family:var(--font-command);
+  font-size:13px;
+  letter-spacing:.03em;
+  color:#dfe3e9;
+  transition:filter 120ms, color 120ms;
+}
+.mini:hover{filter:brightness(1.16);color:#fff}
+.mini:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.mini.danger:hover{color:#ffc9c9;filter:brightness(1.1) sepia(.4) hue-rotate(-30deg) saturate(2.2)}
+
+/* ============================================================
+   SHEET
+   ============================================================ */
+aside{position:sticky;top:calc(var(--topnav-h) + 16px)}
+@media (max-width:960px){ aside{position:static} }
+
+.sheet{padding:22px 22px 20px}
+.sheet h2{
+  font-family:var(--font-heading);
+  font-weight:400;
+  font-size:21px;
+  letter-spacing:.02em;
+  color:var(--gold-hi);
+  text-shadow:0 1px 2px #000;
+}
+.sheet .sub{margin:5px 0 14px;font-size:12px;color:var(--muted)}
+
+.sheet dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:0 14px;font-size:14px}
+.sheet dt{
+  font-family:var(--font-label);
+  font-size:9px;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+  color:var(--muted);
+  align-self:center;
+  padding:8px 0;
+  border-bottom:1px solid rgba(200,162,74,.14);
+}
+.sheet dd{
+  margin:0;
+  padding:8px 0;
+  border-bottom:1px solid rgba(200,162,74,.14);
+  color:var(--body);
+  overflow-wrap:anywhere;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+}
+.sheet dd img{
+  width:20px;height:20px;
+  flex:none;
+  object-fit:cover;
+  border:1px solid #000;
+  box-shadow:0 0 0 1px rgba(200,162,74,.45);
+}
+.sheet dd img.crest{object-fit:contain;border:0;box-shadow:none;background:transparent}
+.sheet dd.empty{color:#5b6270}
+.sheet dd .prof-val{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.sheet dd .prof-val .pi{display:inline-flex;align-items:center;gap:6px}
+.sheet dd .prof-val .plus{color:var(--muted)}
+
+.checklist{
+  list-style:none;
+  margin:18px 0 0;
+  padding:16px 0 0;
+  border-top:1px solid rgba(200,162,74,.35);
+  display:grid;
+  gap:8px;
+}
+.checklist li{display:flex;gap:9px;font-size:12.5px;color:var(--muted);align-items:flex-start}
+.checklist li .mark{font-family:var(--font-label);font-size:11px;line-height:1.5;flex:none;width:12px}
+.checklist li.done{color:#cfe8d6}
+.checklist li.done .mark{color:var(--ok)}
+
+/* ============================================================
+   SAVED
+   ============================================================ */
+.saved-wrap{padding-top:56px;padding-bottom:80px}
+
+.saved-body{padding:30px 28px 28px}
+.saved-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.saved-list[data-cols]{grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+
+.saved-card{padding:18px 18px 16px}
+.saved-card h3{font-family:var(--font-heading);font-weight:400;font-size:18px;color:#f0eee9;line-height:1.2}
+.saved-card .meta{
+  font-family:var(--font-label);
+  font-size:9px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin:5px 0 0;
+}
+.saved-head{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+.saved-head>img:not(.crest){
+  width:46px;height:46px;
+  flex:none;
+  object-fit:cover;
+  border:1px solid #000;
+  box-shadow:0 0 0 1px rgba(200,162,74,.55);
+}
+.saved-head .crest{width:30px;height:36px;flex:none;object-fit:contain;margin-left:auto}
+.saved-head>div{min-width:0}
+
+.saved-card .profs{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  font-size:12.5px;
+  color:#a9b1bd;
+  margin-bottom:14px;
+}
+.saved-card .profs .pi{display:inline-flex;align-items:center;gap:5px}
+.saved-card .profs img{width:18px;height:18px;object-fit:cover;border:1px solid #000}
+.saved-card .row{display:flex;gap:8px}
+
+.saved-list .empty-state{grid-column:1/-1}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+.status{
+  position:fixed;
+  left:50%;
+  bottom:26px;
+  translate:-50% 0;
+  z-index:60;
+  border:12px solid transparent;
+  border-image:url("assets/art/plaque.webp") 20 90 fill / 12px 44px stretch;
+  padding:0 24px;
+  font-family:var(--font-command);
+  font-size:15px;
+  color:var(--gold-hi);
+  text-shadow:0 1px 2px #000;
+  filter:drop-shadow(0 14px 26px rgba(0,0,0,.75));
+}
+.status[hidden]{display:none}
+
+@media (max-width:960px){
+  .top-body{padding:24px 22px 22px}
+  .planner-body{padding:24px 20px 26px}
+  .saved-body{padding:24px 18px 22px}
+}
+@media (max-width:700px){
+  .picker.classes,.picker.classes[data-cols]{grid-template-columns:1fr 1fr}
+  .wc-button{font-size:15px;padding:0 22px}
+}
+@media (max-width:640px){
+  .actions .wc-button,.actions .wc-key{flex:1 1 auto}
+}
+</style>
+</head>
+<body>
+
+<nav class="topnav" aria-label="Primary">
+  <div class="topnav-inner">
+    <a class="topnav-brand" href="index.html">Supple Companion</a>
+    <a class="topnav-link" href="index.html">Home</a>
+    <a class="topnav-link" href="races.html">Races &amp; Factions</a>
+    <a class="topnav-link" href="planner.html" aria-current="page">Character Planner</a>
+  </div>
+</nav>
+
+<header class="top">
+  <div class="wrap">
+    <div class="wc-keep top-frame">
+      <h1 class="wc-plaque">Character Planner</h1>
+      <div class="top-body">
+        <div class="back-row">
+          <a class="back" href="index.html"><span aria-hidden="true">←</span> Companion Home</a>
+          <a class="back" href="races.html">Races &amp; Factions</a>
+        </div>
+        <p class="lede">
+          Set the foundation of a character. Race and class options narrow as you choose a faction,
+          so you can only build combinations that actually exist in Forever.
+        </p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <form id="planner" class="wc-keep" novalidate>
+    <span class="wc-plaque">The Character</span>
+    <div class="planner-body">
+
+      <div class="col-main">
+
+        <section class="step" aria-labelledby="identity-h">
+          <h2 class="step-h" id="identity-h">Identity</h2>
+          <p class="sub">Faction decides which races and classes are open to you.</p>
+
+          <div class="fields">
+            <div class="field" data-field="faction">
+              <span class="legend">Faction <span class="req">*</span></span>
+              <div class="picker factions" id="faction-picker" role="group" aria-label="Faction"></div>
+              <p class="err" data-err="faction"></p>
+            </div>
+
+            <div class="field" data-field="race">
+              <span class="legend">Race <span class="req">*</span></span>
+              <div class="picker races" id="race-picker" role="group" aria-label="Race"></div>
+              <p class="hint" id="race-hint"></p>
+              <p class="err" data-err="race"></p>
+            </div>
+
+            <div class="field" data-field="cls">
+              <span class="legend">Class <span class="req">*</span></span>
+              <div class="picker classes" id="class-picker" role="group" aria-label="Class"></div>
+              <p class="hint" id="cls-hint"></p>
+              <p class="err" data-err="cls"></p>
+            </div>
+
+            <div class="field" data-field="role">
+              <span class="legend">Role <span class="req">*</span></span>
+              <div class="roles" id="roles" role="group" aria-label="Role"></div>
+              <p class="hint" id="role-hint">Choose a class to see its roles.</p>
+              <p class="err" data-err="role"></p>
+            </div>
+          </div>
+        </section>
+
+        <div class="step-divider"></div>
+
+        <section class="step" aria-labelledby="name-h">
+          <h2 class="step-h" id="name-h">Character Name</h2>
+          <p class="sub">First and last name, letters only (apostrophes and hyphens allowed).</p>
+
+          <div class="grid">
+            <div class="field" data-field="first">
+              <label for="first">First name <span class="req">*</span></label>
+              <input id="first" type="text" maxlength="20" placeholder="e.g. Thrall" autocomplete="off" spellcheck="false">
+              <p class="err" data-err="first"></p>
+            </div>
+            <div class="field" data-field="last">
+              <label for="last">Last name <span class="req">*</span></label>
+              <input id="last" type="text" maxlength="20" placeholder="e.g. Stormrage" autocomplete="off" spellcheck="false">
+              <p class="err" data-err="last"></p>
+            </div>
+          </div>
+        </section>
+
+        <div class="step-divider"></div>
+
+        <section class="step" aria-labelledby="prof-h">
+          <div class="prof-head">
+            <h2 class="step-h" id="prof-h">Professions</h2>
+            <span class="counter" id="prof-count">0 / 2 selected</span>
+          </div>
+          <p class="sub">Pick exactly two primary professions. Cooking, Fishing and First Aid are assumed on every character.</p>
+
+          <div class="chips" id="professions" role="group" aria-label="Professions"></div>
+          <p class="err" data-err="professions"></p>
+
+          <div class="recs" id="recs" hidden>
+            <span id="recs-text"></span>
+            <button type="button" class="mini" id="recs-apply">Use recommended</button>
+          </div>
+
+          <p class="src-note">Leveling pairs from
+            <a href="https://www.wowhead.com/forever/guide/wow-forever-profession-pairings-by-class-35082" target="_blank" rel="noopener">Wowhead's Forever profession guide</a>.
+          </p>
+        </section>
+
+        <div class="actions">
+          <button type="button" class="wc-button" id="save">Save Character</button>
+          <button type="button" class="wc-key" id="reset">Reset</button>
+        </div>
+      </div>
+
+      <aside>
+        <section class="wc-panel sheet" aria-labelledby="sheet-h">
+          <h2 id="sheet-h">Character Sheet</h2>
+          <p class="sub">Live preview</p>
+          <dl>
+            <dt>Name</dt><dd id="s-name" class="empty">-</dd>
+            <dt>Faction</dt><dd id="s-faction" class="empty">-</dd>
+            <dt>Race</dt><dd id="s-race" class="empty">-</dd>
+            <dt>Class</dt><dd id="s-class" class="empty">-</dd>
+            <dt>Role</dt><dd id="s-role" class="empty">-</dd>
+            <dt>Professions</dt><dd id="s-profs" class="empty">-</dd>
+          </dl>
+
+          <ul class="checklist" id="checklist" aria-live="polite"></ul>
+        </section>
+      </aside>
+
+    </div>
+  </form>
+</main>
+
+<section class="wrap saved-wrap" aria-labelledby="saved-h">
+  <div class="wc-keep">
+    <h2 class="wc-plaque" id="saved-h">Saved Characters</h2>
+    <div class="saved-body">
+      <div class="saved-list" id="saved"></div>
+    </div>
+  </div>
+</section>
+
+<div class="status" id="status" role="status" aria-live="polite" hidden></div>
+
+<script src="assets/data.js"></script>
+<script src="assets/store.js"></script>
+<script>
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+const factionById = id => FACTIONS.find(f => f.id === id);
+const raceById    = id => RACES.find(r => r.id === id);
+const classById   = id => CLASSES.find(c => c.id === id);
+const profById    = id => PROFESSIONS.find(p => p.id === id);
+const roleById    = id => ROLES.find(r => r.id === id);
+
+const NAME_RE = /^[A-Za-z][A-Za-z'\-]{1,19}$/;
+
+const state = {
+  faction: "",
+  race: "",
+  cls: "",
+  role: "",
+  first: "",
+  last: "",
+  professions: []
+};
+
+let submitted = false;
+
+/* ---------- derived options ---------- */
+
+/* Skyborne picks a faction at creation, so it is offered to both. */
+function racesForFaction(faction){
+  if (!faction) return [];
+  return [
+    ...RACES.filter(r => r.faction === faction),
+    ...RACES.filter(r => r.faction === "skyborne")
+  ];
+}
+
+function classesForRace(raceId, faction){
+  const race = raceById(raceId);
+  if (!race) return [];
+  return race.classes
+    .filter(c => !c.only || c.only.toLowerCase() === faction)
+    .map(c => classById(c.id))
+    .filter(Boolean);
+}
+
+function classesForFaction(faction){
+  const map = new Map();
+  racesForFaction(faction).forEach(race => {
+    classesForRace(race.id, faction).forEach(c => map.set(c.id, c));
+  });
+  return [...map.values()];
+}
+
+const rolesFor = clsId => (clsId && CLASS_ROLES[clsId]) ? CLASS_ROLES[clsId] : [];
+
+/* ---------- cascade ---------- */
+
+function normalizeState(){
+  if (!state.faction){
+    state.race = ""; state.cls = ""; state.role = "";
+  } else if (!racesForFaction(state.faction).some(r => r.id === state.race)){
+    state.race = ""; state.cls = ""; state.role = "";
+  }
+
+  if (state.race && !classesForRace(state.race, state.faction).some(c => c.id === state.cls)){
+    state.cls = ""; state.role = "";
+  }
+
+  if (state.cls && !rolesFor(state.cls).includes(state.role)){
+    state.role = "";
+  }
+
+  state.professions = state.professions.filter(id => profById(id)).slice(0, 2);
+}
+
+/* ---------- rendering ---------- */
+
+function renderFactions(){
+  const host = $("#faction-picker");
+  host.innerHTML = "";
+
+  FACTIONS.filter(f => f.id !== "skyborne").forEach(f => {
+    const count = racesForFaction(f.id).length;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "opt crest";
+    btn.dataset.faction = f.id;
+    btn.setAttribute("aria-pressed", String(state.faction === f.id));
+    btn.innerHTML = `<img src="${factionIcon(f.id)}" alt="" width="38" height="42">
+      <span class="txt"><b>${f.name}</b><span class="on">${count} races</span></span>`;
+    btn.addEventListener("click", () => selectFaction(f.id));
+    host.appendChild(btn);
+  });
+}
+
+function selectFaction(id){
+  if (state.faction === id) return;
+  state.faction = id;
+  state.race = ""; state.cls = ""; state.role = "";
+  $$("#faction-picker .opt").forEach(btn => {
+    btn.setAttribute("aria-pressed", String(btn.dataset.faction === id));
+  });
+  renderAll();
+}
+
+function renderRaces(){
+  const host = $("#race-picker");
+  const races = racesForFaction(state.faction);
+  host.innerHTML = "";
+
+  if (!races.length){
+    host.innerHTML = '<p class="picker-empty">Choose a faction to unlock races.</p>';
+    $("#race-hint").textContent = "";
+    return;
+  }
+
+  races.forEach(r => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "opt";
+    btn.dataset.race = r.id;
+    btn.setAttribute("aria-pressed", String(state.race === r.id));
+    const sub = r.faction === "skyborne" ? '<span class="on">chooses faction</span>' : "";
+    btn.innerHTML = `<img src="${raceIcon(r.id)}" alt="" width="34" height="34">
+      <span class="txt"><b>${r.name}</b>${sub}</span>`;
+    btn.addEventListener("click", () => selectRace(r.id));
+    host.appendChild(btn);
+  });
+
+  const sky = raceById(state.race)?.faction === "skyborne";
+  $("#race-hint").textContent = sky
+    ? "Skyborne chooses its faction at creation; class list already accounts for it."
+    : `${races.length} races available to ${factionById(state.faction).name}.`;
+}
+
+function selectRace(id){
+  if (state.race === id) return;
+  state.race = id;
+  state.cls = ""; state.role = "";
+  renderAll();
+}
+
+function renderClasses(){
+  const host = $("#class-picker");
+  host.innerHTML = "";
+
+  if (!state.faction){
+    host.innerHTML = '<p class="picker-empty">Choose a faction to see classes.</p>';
+    $("#cls-hint").textContent = "";
+    return;
+  }
+
+  const options = state.race ? classesForRace(state.race, state.faction) : classesForFaction(state.faction);
+
+  /* 9 classes fill a 3x3 grid, 4 classes a 2x2; other counts keep auto-fill. */
+  const side = Math.round(Math.sqrt(options.length));
+  if (side * side === options.length){
+    host.dataset.cols = "";
+    host.style.setProperty("--cols", String(side));
+  } else {
+    delete host.dataset.cols;
+    host.style.removeProperty("--cols");
+  }
+
+  options.forEach(c => {
+    const roleLabel = rolesFor(c.id).map(id => roleById(id).name).join(" · ");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "opt";
+    btn.dataset.cls = c.id;
+    btn.setAttribute("aria-pressed", String(state.cls === c.id));
+    btn.innerHTML = `<img src="${classIcon(c.id)}" alt="" width="34" height="34">
+      <span class="txt"><b>${c.name}</b><span class="on">${roleLabel}</span></span>`;
+    btn.addEventListener("click", () => selectClass(c.id));
+    host.appendChild(btn);
+  });
+
+  $("#cls-hint").textContent = state.race
+    ? `${options.length} classes open to ${raceById(state.race).name}.`
+    : `${options.length} classes available across ${factionById(state.faction).name}. Pick a race to narrow it.`;
+}
+
+function selectClass(id){
+  if (state.cls === id) return;
+  state.cls = id;
+  state.role = "";
+  renderAll();
+}
+
+function renderRoles(){
+  const host = $("#roles");
+  const allowed = rolesFor(state.cls);
+  host.innerHTML = "";
+
+  ROLES.forEach(role => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "role";
+    btn.textContent = role.name;
+    btn.title = role.desc;
+    const enabled = Boolean(state.cls) && allowed.includes(role.id);
+    btn.disabled = !enabled;
+    btn.setAttribute("aria-pressed", String(state.role === role.id));
+    btn.dataset.role = role.id;
+    btn.addEventListener("click", () => { state.role = role.id; renderAll(); });
+    host.appendChild(btn);
+  });
+
+  $("#role-hint").textContent = !state.cls
+    ? "Choose a class to see its roles."
+    : allowed.length === 1
+      ? `${classById(state.cls).name} only fills ${roleById(allowed[0]).name}.`
+      : `${classById(state.cls).name} can fill: ${allowed.map(r => roleById(r).name).join(", ")}.`;
+}
+
+function renderProfessions(){
+  const host = $("#professions");
+  const full = state.professions.length >= 2;
+  const rec = (state.race && state.cls) ? (PROFESSION_RECOMMENDATIONS[state.cls] || []) : [];
+  host.innerHTML = "";
+
+  /* 9 professions fill a 3x3 grid. */
+  const side = Math.round(Math.sqrt(PROFESSIONS.length));
+  host.style.setProperty("--cols", String(side * side === PROFESSIONS.length ? side : Math.ceil(Math.sqrt(PROFESSIONS.length))));
+
+  PROFESSIONS.forEach(prof => {
+    const selected = state.professions.includes(prof.id);
+    const isRec = rec.includes(prof.id);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip" + (isRec ? " rec" : "");
+    btn.dataset.prof = prof.id;
+    btn.setAttribute("aria-pressed", String(selected));
+    btn.disabled = !selected && full;
+    if (isRec) btn.setAttribute("aria-label", `${prof.name}, recommended for ${classById(state.cls).name}`);
+    btn.innerHTML = `<img src="${profIcon(prof.id)}" alt="" width="24" height="24">
+      <span class="txt"><b>${prof.name}</b><span class="kind">${prof.kind}</span></span>`;
+    btn.addEventListener("click", () => toggleProfession(prof.id));
+    host.appendChild(btn);
+  });
+
+  const counter = $("#prof-count");
+  counter.textContent = `${state.professions.length} / 2 selected`;
+  counter.classList.toggle("full", state.professions.length === 2);
+
+  renderRecommendations();
+}
+
+function toggleProfession(id){
+  const idx = state.professions.indexOf(id);
+  if (idx >= 0) state.professions.splice(idx, 1);
+  else if (state.professions.length < 2) state.professions.push(id);
+  renderAll();
+}
+
+function renderRecommendations(){
+  const box = $("#recs");
+  const rec = (state.race && state.cls) ? PROFESSION_RECOMMENDATIONS[state.cls] : null;
+
+  if (!rec || !rec.length){
+    box.hidden = true;
+    return;
+  }
+
+  box.hidden = false;
+  $("#recs-text").innerHTML =
+    `Leveling pick for <strong>${classById(state.cls).name}</strong>: ` +
+    rec.map(id => profById(id)?.name ?? id).join(" + ");
+  $("#recs-apply").onclick = () => {
+    state.professions = rec.slice(0, 2);
+    renderAll();
+  };
+}
+
+function renderSheet(){
+  const set = (id, value, icon) => {
+    const el = $(id);
+    el.classList.toggle("empty", !value);
+    if (!value){ el.textContent = "-"; return; }
+    const cls = icon && icon.includes("/factions/") ? ' class="crest"' : "";
+    el.innerHTML = (icon ? `<img src="${icon}" alt=""${cls}>` : "") + `<span>${value}</span>`;
+  };
+
+  const fullName = [state.first, state.last].filter(Boolean).join(" ");
+  set("#s-name", fullName);
+  set("#s-faction", factionById(state.faction)?.name, state.faction ? factionIcon(state.faction) : null);
+  set("#s-race", raceById(state.race)?.name, state.race ? raceIcon(state.race) : null);
+  set("#s-class", classById(state.cls)?.name, state.cls ? classIcon(state.cls) : null);
+  set("#s-role", roleById(state.role)?.name);
+
+  const profs = state.professions.filter(id => profById(id));
+  const profsEl = $("#s-profs");
+  profsEl.classList.toggle("empty", !profs.length);
+  profsEl.innerHTML = profs.length
+    ? `<span class="prof-val">${profs.map(id =>
+        `<span class="pi"><img src="${profIcon(id)}" alt=""><span>${profById(id).name}</span></span>`
+      ).join('<span class="plus">+</span>')}</span>`
+    : "-";
+}
+
+/* ---------- validation ---------- */
+
+const RULES = [
+  { key:"faction", label:"Faction chosen",        test:() => Boolean(state.faction) },
+  { key:"race",    label:"Race chosen",           test:() => Boolean(state.race) },
+  { key:"cls",     label:"Class chosen",          test:() => Boolean(state.cls) },
+  { key:"role",    label:"Role chosen",           test:() => Boolean(state.role) },
+  { key:"first",   label:"First name valid",      test:() => NAME_RE.test(state.first) },
+  { key:"last",    label:"Last name valid",       test:() => NAME_RE.test(state.last) },
+  { key:"professions", label:"Two professions selected", test:() => state.professions.length === 2 }
+];
+
+const MESSAGES = {
+  faction: "Choose a faction.",
+  race: "Choose a race.",
+  cls: "Choose a class.",
+  role: "Choose a role.",
+  first: "2 to 20 letters, starting with a letter.",
+  last: "2 to 20 letters, starting with a letter.",
+  professions: "Select exactly two professions."
+};
+
+function renderChecklist(){
+  const host = $("#checklist");
+  host.innerHTML = RULES.map(rule => {
+    const ok = rule.test();
+    return `<li class="${ok ? "done" : ""}"><span class="mark">${ok ? "✓" : "○"}</span><span>${rule.label}</span></li>`;
+  }).join("");
+}
+
+function renderErrors(){
+  RULES.forEach(rule => {
+    const field = document.querySelector(`[data-field="${rule.key}"]`);
+    const err = document.querySelector(`[data-err="${rule.key}"]`);
+    const ok = rule.test();
+
+    if (field) field.classList.toggle("invalid", submitted && !ok);
+    if (err) err.textContent = (submitted && !ok) ? MESSAGES[rule.key] : "";
+  });
+}
+
+const isValid = () => RULES.every(rule => rule.test());
+
+/* ---------- persistence ---------- */
+
+function readSaved(){
+  return AppStore.characters();
+}
+
+function writeSaved(list){
+  return AppStore.writeCharacters(list);
+}
+
+function saveCharacter(){
+  if (!isValid()){
+    submitted = true;
+    renderErrors();
+    const firstBad = RULES.find(rule => !rule.test());
+    const el = document.querySelector(`[data-field="${firstBad.key}"] :is(select,input,button)`);
+    el?.focus();
+    return;
+  }
+
+  const list = readSaved();
+  const character = {
+    id: `chr_${Date.now()}`,
+    name: `${state.first} ${state.last}`,
+    faction: state.faction,
+    race: state.race,
+    cls: state.cls,
+    role: state.role,
+    professions: [...state.professions],
+    status: "planned",
+    level: null,
+    savedAt: new Date().toISOString()
+  };
+
+  list.unshift(character);
+  if (writeSaved(list)){
+    renderSaved();
+    toast(`${character.name} saved.`);
+  }
+}
+
+function renderSaved(){
+  const host = $("#saved");
+  const list = readSaved();
+
+  if (!list.length){
+    host.innerHTML = '<p class="empty-state">No characters saved yet. Fill in the planner and save one.</p>';
+    return;
+  }
+
+  host.innerHTML = "";
+  /* Four or more saved characters form an even row/column grid. */
+  const side = Math.round(Math.sqrt(list.length));
+  if (list.length >= 4 && side * side === list.length){
+    host.dataset.cols = "";
+    host.style.setProperty("--cols", String(side));
+  } else {
+    delete host.dataset.cols;
+    host.style.removeProperty("--cols");
+  }
+  list.forEach(chr => {
+    const faction = factionById(chr.faction);
+    const race = raceById(chr.race);
+    const cls = classById(chr.cls);
+    const status = chr.status === "created"
+      ? `Created · Lv ${Math.min(60, Math.max(1, Number(chr.level) || 1))}`
+      : "Planned";
+    const card = document.createElement("article");
+    card.className = "saved-card wc-panel";
+    card.innerHTML = `
+      <div class="saved-head">
+        ${race ? `<img src="${raceIcon(race.id)}" alt="">` : ""}
+        <div>
+          <h3>${chr.name}</h3>
+          <div class="meta">${race?.name ?? "?"} ${cls?.name ?? "?"} · ${faction?.name ?? "?"} · ${roleById(chr.role)?.name ?? "?"} · ${status}</div>
+        </div>
+        ${faction ? `<img class="crest" src="${factionIcon(faction.id)}" alt="">` : ""}
+      </div>
+      <div class="profs">${
+        chr.professions.length
+          ? chr.professions.map(id => {
+              const p = profById(id);
+              return p ? `<span class="pi"><img src="${profIcon(p.id)}" alt="">${p.name}</span>` : id;
+            }).join("")
+          : "No professions"
+      }</div>
+      <div class="row">
+        <button type="button" class="mini" data-load="${chr.id}">Load</button>
+        <button type="button" class="mini danger" data-delete="${chr.id}">Delete</button>
+      </div>`;
+
+    card.querySelector("[data-load]").addEventListener("click", () => loadCharacter(chr.id));
+    card.querySelector("[data-delete]").addEventListener("click", () => deleteCharacter(chr.id));
+    host.appendChild(card);
+  });
+}
+
+function loadCharacter(id){
+  const chr = readSaved().find(c => c.id === id);
+  if (!chr) return;
+
+  Object.assign(state, {
+    faction: chr.faction,
+    race: chr.race,
+    cls: chr.cls,
+    role: chr.role,
+    first: chr.name.split(" ")[0] ?? "",
+    last: chr.name.split(" ").slice(1).join(" ") ?? "",
+    professions: [...chr.professions]
+  });
+
+  submitted = false;
+  $("#first").value = state.first;
+  $("#last").value = state.last;
+  normalizeState();
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  toast(`Loaded ${chr.name}.`);
+}
+
+function deleteCharacter(id){
+  const list = readSaved().filter(c => c.id !== id);
+  if (writeSaved(list)) renderSaved();
+}
+
+/* ---------- misc ---------- */
+
+let toastTimer;
+function toast(message){
+  const el = $("#status");
+  el.textContent = message;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
+}
+
+function renderAll(){
+  normalizeState();
+  renderRaces();
+  renderClasses();
+  renderRoles();
+  renderProfessions();
+  renderSheet();
+  renderChecklist();
+  renderErrors();
+}
+
+/* ---------- wiring ---------- */
+
+$("#first").addEventListener("input", e => {
+  state.first = e.target.value.trim();
+  renderSheet();
+  renderChecklist();
+  renderErrors();
+});
+
+$("#last").addEventListener("input", e => {
+  state.last = e.target.value.trim();
+  renderSheet();
+  renderChecklist();
+  renderErrors();
+});
+
+$("#planner").addEventListener("submit", e => {
+  e.preventDefault();
+  saveCharacter();
+});
+
+/* Sandboxed hosts block form submission, so saving is click-driven. */
+$("#save").addEventListener("click", saveCharacter);
+
+$("#reset").addEventListener("click", () => {
+  Object.assign(state, { faction:"", race:"", cls:"", role:"", first:"", last:"", professions:[] });
+  submitted = false;
+  $("#first").value = "";
+  $("#last").value = "";
+  renderAll();
+});
+
+/* ---------- boot ---------- */
+
+window.addEventListener("store-error", e => toast(e.detail));
+window.addEventListener("store-updated", () => renderSaved());
+
+renderFactions();
+renderAll();
+(async () => {
+  try { await AppStore.init(); } catch {}
+  renderSaved();
+})();
+</script>
+</body>
+</html>
