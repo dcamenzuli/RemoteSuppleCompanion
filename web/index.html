@@ -192,7 +192,7 @@ section + section{margin-top:58px}
   color:var(--muted);
   white-space:nowrap;
 }
-.tracked-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.tracked-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));grid-auto-rows:1fr;gap:10px}
 .tracked-list[data-cols]{grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
 .tracked-list .empty-state{grid-column:1/-1}
 .tracked-groups > .empty-state{margin:0}
@@ -844,6 +844,30 @@ function renderTracked(){
     section.appendChild(grid);
     host.appendChild(section);
   });
+
+  equalizeTrackedTiles();
+}
+
+function equalizeTrackedTiles(){
+  const tiles = $$(".tracked-list .char-tile");
+  if (!tiles.length) return;
+  tiles.forEach(tile => { tile.style.minHeight = ""; });
+  let tallest = 0;
+  tiles.forEach(tile => {
+    tallest = Math.max(tallest, tile.getBoundingClientRect().height);
+  });
+  if (tallest > 0){
+    tiles.forEach(tile => { tile.style.minHeight = `${Math.ceil(tallest)}px`; });
+  }
+}
+
+let trackedResizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(trackedResizeTimer);
+  trackedResizeTimer = setTimeout(equalizeTrackedTiles, 120);
+});
+if (document.fonts && document.fonts.ready){
+  document.fonts.ready.then(equalizeTrackedTiles);
 }
 
 /* ---------- toast ---------- */

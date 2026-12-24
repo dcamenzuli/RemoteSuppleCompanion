@@ -273,6 +273,7 @@
 .armory-badge.synced{color:#b9edc8;border-color:rgba(87,192,122,.55);background:rgba(87,192,122,.08)}
 .armory-badge.none{color:var(--muted)}
 .armory-text{font-size:12.5px;line-height:1.4;color:#b9c1cc}
+.armory-controls{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px;flex:none}
 .armory-fields{display:flex;align-items:flex-end;gap:10px}
 .armory-bar .mini{flex:none}
 .armory-msg{flex-basis:100%;margin:0;font-size:12.5px;line-height:1.45;color:#ffb3b3}
@@ -1465,17 +1466,19 @@ function initPlan(){
           <span class="armory-badge none">Not linked</span>
           <span class="armory-text">Refresh to pull level, professions, talents and more from WoW Forever Data.</span>
         </div>
-        <div class="armory-fields">
-          <div class="pctl">
-            <label class="lbl" for="sync-region">Region</label>
-            <span class="lvl-wrap"><select class="lvl" id="sync-region">${regionOpts}</select></span>
+        <div class="armory-controls">
+          <div class="armory-fields">
+            <div class="pctl">
+              <label class="lbl" for="sync-region">Region</label>
+              <span class="lvl-wrap"><select class="lvl" id="sync-region">${regionOpts}</select></span>
+            </div>
+            <div class="pctl">
+              <label class="lbl" for="sync-realm">Server</label>
+              <span class="lvl-wrap"><select class="lvl" id="sync-realm">${realmOpts}</select></span>
+            </div>
           </div>
-          <div class="pctl">
-            <label class="lbl" for="sync-realm">Server</label>
-            <span class="lvl-wrap"><select class="lvl" id="sync-realm">${realmOpts}</select></span>
-          </div>
+          <button type="button" class="mini" id="armory-refresh">Refresh Character</button>
         </div>
-        <button type="button" class="mini" id="armory-refresh">Refresh Character</button>
         <p class="armory-msg" id="armory-msg" role="status" aria-live="polite"></p>
       </div>`;
   }
